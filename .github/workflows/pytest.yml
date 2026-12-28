@@ -2,14 +2,22 @@ name: MASSIVE CI Tests
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   core:
     name: core
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,17 +26,25 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+          pip install -r requirements.txt pytest
       - name: Core tests
         run: |
           PYTHONHASHSEED=42 python -m pytest tests/test_simulator.py tests/test_massive_engine.py \
             tests/test_multilayer.py tests/test_contracts.py tests/test_optimization.py \
-            tests/test_uil_mappings.py -q --tb=line
+            tests/test_uil_mappings.py -q --tb=line \
+            --junitxml=artifacts/junit/core.xml
+      - name: Upload core evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-core
+          path: artifacts/
+          if-no-files-found: error
 
   scientific:
     name: scientific
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,17 +53,25 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+          pip install -r requirements.txt pytest
       - name: Scientific tests
         run: |
           PYTHONHASHSEED=42 python -m pytest tests/test_scientific_integration.py \
             tests/test_scientific_runner.py tests/test_data_assimilation_workflow.py \
-            tests/test_energy_core.py tests/test_integrated_dynamics.py -q --tb=line
+            tests/test_energy_core.py tests/test_integrated_dynamics.py -q --tb=line \
+            --junitxml=artifacts/junit/scientific.xml
+      - name: Upload scientific evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-scientific
+          path: artifacts/
+          if-no-files-found: error
 
   api:
     name: api
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,32 +80,106 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+          pip install -r requirements.txt pytest
       - name: API smoke import
+        run: python -c "from api import app; print(app.title)"
+      - name: API tests
         run: |
-          python -c "from api import app; print(app.title)"
-          PYTHONHASHSEED=42 python -m pytest tests/test_api_security.py -q --tb=line
+          PYTHONHASHSEED=42 python -m pytest tests/test_api_security.py -q --tb=line \
+            --junitxml=artifacts/junit/api.xml
+      - name: Upload API evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-api
+          path: artifacts/
+          if-no-files-found: error
 
   full:
     name: full-suite
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [core, scientific, api]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Start timer
+        id: start
+        run: echo "seconds=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Install dependencies + coverage
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest "pytest-cov>=5.0"
+          pip install -r requirements.txt pytest "pytest-cov>=5.0"
       - name: Full pytest with coverage gate (fail-under 30%)
         run: |
           PYTHONHASHSEED=42 python -m pytest tests/ -q --tb=line \
+            --junitxml=artifacts/junit/junit.xml \
             --cov=massive --cov=massive_core --cov=micro_massive --cov=services \
             --cov=backend --cov=forecast --cov=energy_engine --cov=massive_engine \
             --cov=multilayer_engine --cov=micro_engine --cov=simulator --cov=api \
             --cov-report=term-missing:skip-covered \
-            --cov-fail-under=30 -q
+            --cov-report=xml:artifacts/coverage/coverage.xml \
+            --cov-report=json:artifacts/coverage/coverage.json \
+            --cov-fail-under=30
+      - name: Record verification duration
+        if: always()
+        env:
+          START_SECONDS: ${{ steps.start.outputs.seconds }}
+        run: |
+          mkdir -p artifacts/evidence
+          echo $(( $(date +%s) - START_SECONDS )) > artifacts/evidence/duration.txt
+      - name: Upload full-suite evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-full
+          path: artifacts/
+          if-no-files-found: error
+
+  evidence:
+    name: evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [core, scientific, api, full]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download test evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: evidence-*
+          path: artifacts
+          merge-multiple: true
+      - name: Validate and summarize evidence
+        run: |
+          python scripts/evidence_summary.py \
+            --junit artifacts/junit/junit.xml \
+            --coverage-json artifacts/coverage/coverage.json \
+            --coverage-xml artifacts/coverage/coverage.xml \
+            --duration-file artifacts/evidence/duration.txt \
+            --output artifacts/evidence/summary.md
+      - name: Enforce required jobs
+        env:
+          CORE: ${{ needs.core.result }}
+          SCIENTIFIC: ${{ needs.scientific.result }}
+          API: ${{ needs.api.result }}
+          FULL: ${{ needs.full.result }}
+        run: |
+          for result in "$CORE" "$SCIENTIFIC" "$API" "$FULL"; do
+            if [ "$result" != "success" ]; then
+              echo "Required test job did not succeed: $result" >&2
+              exit 1
+            fi
+          done
+      - name: Upload public evidence summary
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-evidence
+          path: artifacts/evidence/summary.md
+          if-no-files-found: error
