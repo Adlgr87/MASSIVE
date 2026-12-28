@@ -235,12 +235,8 @@ class TestBacktesterRun:
 
     def test_preregistration_file_exists(self):
         bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        bt.run_backtest("brexit_referendum_2016")
-        # Check that pre-registration files exist
-        import glob
-
-        prereg_files = glob.glob("configs/calibrated/pre_registration/prereg_brexit*.yaml")
-        assert len(prereg_files) >= 1
+        result = bt.run_backtest("brexit_referendum_2016")
+        assert Path(result.prereg_path).exists()
 
     def test_trajectories_correct_length(self):
         bt = Backtester(n_agents=20, ensemble_size=5, seed=42)

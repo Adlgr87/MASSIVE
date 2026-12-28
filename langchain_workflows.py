@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import logging
 
+from pydantic import SecretStr
+
 from massive.core.llm_credentials import resolve_provider_api_key
 from massive_core.config.settings import get_llm_base_url
 
@@ -114,7 +116,7 @@ def build_llm(
             log.warning("[LangChain] langchain-groq no instalado.")
             return None
         return ChatGroq(
-            api_key=resolve_provider_api_key("groq", fallback=api_key),
+            api_key=SecretStr(resolve_provider_api_key("groq", fallback=api_key)),
             model=model or "llama-3.1-8b-instant",
             temperature=temperature,
         )
@@ -129,7 +131,7 @@ def build_llm(
             base_url = "https://openrouter.ai/api/v1"
             resolved_api_key = resolve_provider_api_key("openrouter", fallback=api_key)
         return ChatOpenAI(
-            api_key=resolved_api_key,
+            api_key=SecretStr(resolved_api_key),
             model=model or "gpt-4o-mini",
             temperature=temperature,
             base_url=base_url,
@@ -148,7 +150,7 @@ def build_llm(
         return ChatOpenAI(
             # Ollama's local API does not require authentication;
             # langchain-openai requires a non-empty string, so we pass a placeholder.
-            api_key="ollama",
+            api_key=SecretStr("ollama"),
             model=model or "llama3:8b",
             temperature=temperature,
             base_url=f"{ollama_host}/v1",

@@ -26,16 +26,12 @@ jobs:
       - name: Start stack
         run: docker compose up -d
 
-      - name: Wait for API /health
+      - name: Wait for nginx /health
         run: |
           set -e
           for i in $(seq 1 40); do
-            if curl -fsS "http://127.0.0.1:8000/health" >/dev/null 2>&1; then
-              echo "API healthy after ${i} attempts"
-              exit 0
-            fi
-            if curl -fsS "http://127.0.0.1:8000/ready" >/dev/null 2>&1; then
-              echo "API /ready OK after ${i} attempts"
+            if curl -fsS "http://127.0.0.1:80/health" >/dev/null 2>&1; then
+              echo "nginx healthy after ${i} attempts"
               exit 0
             fi
             echo "waiting ($i)..."
@@ -45,11 +41,52 @@ jobs:
           docker compose logs --no-color | tail -200
           exit 1
 
-      - name: Smoke endpoints
+      - name: Smoke nginx endpoints and content types
         run: |
-          curl -fsS "http://127.0.0.1:8000/health" | tee /tmp/health.json
-          curl -fsS -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/health"
-          curl -fsS -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/version"
+          set -euo pipefail
+          base=http://127.0.0.1:80
+          mkdir -p artifacts/docker-e2e
+          check() {
+            path="$1"
+            expected="$2"
+            name="$3"
+            status="$(curl -sS -D "artifacts/docker-e2e/${name}.headers" -o "artifacts/docker-e2e/${name}.body" -w '%{http_code}' "$base$path")"
+            test "$status" = "200"
+            ctype="$(grep -i '^Content-Type:' "artifacts/docker-e2e/${name}.headers" | tr -d '\r' | awk '{print $2}' | head -1)"
+            case "$expected" in
+              json) echo "$ctype" | grep -qi '^application/json' ;;
+              html) echo "$ctype" | grep -qi '^text/html' ;;
+              javascript) echo "$ctype" | grep -Eqi '^(application|text)/javascript' ;;
+              css) echo "$ctype" | grep -qi '^text/css' ;;
+            esac
+            printf '%s\t%s\t%s\n' "$path" "$status" "$ctype" >> artifacts/docker-e2e/http-evidence.tsv
+          }
+          : > artifacts/docker-e2e/http-evidence.tsv
+          check /health json health
+          check /version json version
+          check /docs html docs
+          check /openapi.json json openapi
+          check /openapi/v1.json json openapi-v1
+          js_path="$(docker compose exec -T massive find /usr/share/nginx/html/assets -type f -name '*.js' -print -quit)"
+          css_path="$(docker compose exec -T massive find /usr/share/nginx/html/assets -type f -name '*.css' -print -quit)"
+          test -n "$js_path"
+          test -n "$css_path"
+          check "/${js_path#/usr/share/nginx/html/}" javascript asset-js
+          check "/${css_path#/usr/share/nginx/html/}" css asset-css
+          grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' artifacts/docker-e2e/docs.headers
+          grep -qi '^Content-Security-Policy:.*unsafe-inline' artifacts/docker-e2e/docs.headers
+          if grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' artifacts/docker-e2e/health.headers; then
+            echo "docs-only CSP leaked to /health" >&2
+            exit 1
+          fi
+
+      - name: Upload Docker E2E evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-e2e-evidence
+          path: artifacts/docker-e2e/
+          if-no-files-found: error
 
       - name: Tear down
         if: always()

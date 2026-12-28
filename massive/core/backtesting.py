@@ -691,7 +691,7 @@ class Backtester:
             p0_factor = rng_ens.uniform(0.85, 1.15)
             if abs(p0_factor - 1.0) > 0.01:
                 init_i = np.clip(
-                    init_i * (p0_factor * p0 / max(np.std(init_i), 1e-10)),
+                    init_i * (p0_factor * p0 / max(float(np.std(init_i)), 1e-10)),
                     -1.0,
                     1.0,
                 )

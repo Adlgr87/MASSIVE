@@ -4,6 +4,9 @@
 # NOTHING in this file may ever be a real credential. If you are tempted to
 # add a real key here, you are doing it wrong: real keys live in environment
 # variables (see docs/security/secrets-and-configuration.md).
+#
+# Every exception is scoped with condition = "AND": both the exact path and
+# the exact non-secret value must match. No global stopwords are used.
 
 [extend]
 useDefault = true
@@ -15,31 +18,64 @@ useDefault = true
 # verified clean). See docs/security/threat-model.md.
 # ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
-# EXCEPTION 2 — non-secret fixture values used by tests/docs/examples.
-# ---------------------------------------------------------------------------
+# Negative test fixture: deliberately wrong unlock key.
 [[allowlists]]
-description = "MASSIVE non-secret fixture values (documented dev fallback key, test keys, .env.example placeholders)"
-stopwords = [
-  # Documented development fallback (backend/app/security.py, api.py, README, docs)
-  "dev-secret-key",
-  # Historical insecure fallback removed from HEAD but present in git history
-  # (pre-2026-08 commits; superseded by fail-closed auth — see audit SEC-02)
-  "default-secret-key",
-  "replace_with_generated_key",
-  # Test fixture keys (tests/test_api_security.py, tests/test_llm_endpoint.py)
-  "testkey111",
-  "badkey00",
-  "fake-llm-key",
-  "live-secret",
-  "secret-123",
-  # .env.example placeholders
-  "change-me-in-production",
-  "ci-test-key",
-  "your_groq_api_key_here",
-  "your_openai_api_key_here",
-  "your_openrouter_api_key_here",
-  "your_twitter_bearer_token_here",
-  "your_reddit_client_id_here",
-  "your_reddit_client_secret_here",
+description = "negative unlock-key fixture in tests/test_ground_truth_layer.py"
+condition = "AND"
+paths = ['''(?:^|/)tests/test_ground_truth_layer\.py$''']
+regexTarget = "match"
+regexes = ['''wrong_key_12345''']
+
+# Localhost-only documentation placeholder in the historical examples file.
+[[allowlists]]
+description = "localhost documentation placeholder in EXAMPLES.md"
+condition = "AND"
+paths = ['''(?:^|/)EXAMPLES\.md$''']
+regexTarget = "match"
+regexes = ['''mi-clave''']
+
+# Historical Streamlit UI object key, not a credential.
+[[allowlists]]
+description = "Streamlit UI object key in historical app.py"
+condition = "AND"
+paths = ['''(?:^|/)app\.py$''']
+regexTarget = "match"
+regexes = ['''tab1_temporal_horizon_days''']
+
+# Historical React list item key, not a credential.
+[[allowlists]]
+description = "React list item key in historical BeyondSight_UI.jsx"
+condition = "AND"
+paths = ['''(?:^|/)Actualizaciones4_23_26/BeyondSight_UI\.jsx$''']
+regexTarget = "match"
+regexes = ['''fragmentacion_3_grupos''']
+
+# Documented development/demo placeholders in documentation and audit files.
+# The path expression is limited to Markdown runbooks/reports and archived
+# patches; the secret expression contains only the classified placeholder
+# values. A real credential in any of these paths remains a finding.
+[[allowlists]]
+description = "classified documentation placeholders in Markdown and archived patches"
+condition = "AND"
+paths = [
+  '''(?:^|/)(?:README(?:_ES)?\.md|MASSIVE_LLM_INTERFACE\.md|local-development\.md|AUDIT_REMEDIATION_WORKFLOW\.md|production_readiness_check\.md|AUDIT_REPORT_2026-09-15\.md|Audit_MASSIVE\.patch)$''',
+]
+regexTarget = "secret"
+regexes = [
+  '''dev-secret-key''',
+  '''default-secret-key''',
+  '''replace_with_generated_key''',
+  '''testkey111''',
+  '''badkey00''',
+  '''fake-llm-key''',
+  '''live-secret''',
+  '''secret-123''',
+  '''change-me-in-production''',
+  '''ci-test-key''',
+  '''your_groq_api_key_here''',
+  '''your_openai_api_key_here''',
+  '''your_openrouter_api_key_here''',
+  '''your_twitter_bearer_token_here''',
+  '''your_reddit_client_id_here''',
+  '''your_reddit_client_secret_here''',
 ]
