@@ -10,7 +10,7 @@
 |---|---|---|---|
 | P0-1 | Use `pyproject.toml` as the only mypy config; fix the measured type errors without global suppression | Slice and expanded general mypy exit 0 on the final SHA; file/error counts published | Complete locally: 0 errors in 91 files; slice 0 in 31 |
 | P0-2 | Classify gitleaks findings, wire `configs/gitleaks.toml`, allowlist only proven non-secret fixtures | Incremental and full-history scans exit 0; 0 unexplained findings; no values published | Complete locally: HEAD and full-history exit 0 |
-| P0-3 | Pin Ruff/Black from `pyproject.toml`; lint only `git ls-files '*.py'`; repair Docker config paths and smoke | Same SHA gives same lint verdict; real container returns `/health` 200 and `/version` 200 | Complete locally for smoke; optimized image size NO MEDIDO locally, CI pending |
+| P0-3 | Pin Ruff/Black from `pyproject.toml`; lint only `git ls-files '*.py'`; repair Docker config paths and smoke | Same SHA gives same lint verdict; real container returns `/health` 200 and `/version` 200 | Complete locally: smoke 200/200; optimized image 11.27 GB |
 | P0-3b | Reconcile `pyproject.toml`, `requirements.txt`, and `uv.lock` for `pyarrow` and package version | `uv sync --locked --python 3.11 …` succeeds from a clean environment | Complete locally: locked sync exit 0 |
 | P1-1 | Publish JUnit, coverage XML/JSON, duration, and a job-summary table from `pytest.yml` | Artifacts use `if: always()`; totals reconcile; coverage floor remains 30% | Implemented; final-SHA CI pending |
 | P1-1b | Add a final evidence job that validates artifacts and enforces dependency results | Evidence job fails on missing/invalid artifacts or failed required jobs | Implemented; final-SHA CI pending |

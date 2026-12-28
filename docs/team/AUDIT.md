@@ -112,6 +112,6 @@ Scans used `configs/gitleaks.toml`, `--redact`, and JSON reports outside the rep
 | Coverage | **71.2888%** standalone; **71.31%** in the final verifier run; floor remains 30% |
 | Docker image build (initial repaired Dockerfile) | Exit 0 in 2,119 s; image 17.9 GB |
 | Docker HTTP smoke | Exit 0 in 11 s; `/health` 200 and `/version` 200 against the real container |
-| BuildKit wheel bind-mount optimization | Final local image size **NO MEDIDO**: export exceeded the local wait budget; the initial repaired image smoke passed and CI will verify the optimized build |
+| BuildKit wheel bind-mount optimization | Exit 0 in 2,202 s; final image **11.27 GB**; smoke exit 0 in 7 s with `/health` 200 and `/version` 200 |
 
-The initial 17.9 GB image permanently copied the builder wheel directory. The final Dockerfile uses a BuildKit bind mount so those wheels are not retained in the runtime image. The optimized export was still running when the branch was prepared for CI, so no final local size is claimed; the PR's Build & Publish check is the acceptance evidence for that optimization.
+The initial 17.9 GB image permanently copied the builder wheel directory. The final Dockerfile uses a BuildKit bind mount so those wheels are not retained in the runtime image, reducing the measured image size to 11.27 GB. The optimized image was built and smoked successfully on this host.
