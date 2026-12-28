@@ -95,3 +95,23 @@ Scans used `configs/gitleaks.toml`, `--redact`, and JSON reports outside the rep
 - `pyarrow` is declared in `requirements.txt` and required by tests, but missing from `pyproject.toml` and `uv.lock`.
 - Frontend has no test command. Scalability benchmark, cache TTL/LRU remediation, and broad issue reconciliation remain out of scope for this PR.
 - Docker runtime smoke will be measured after the Dockerfile fix; no result is claimed before that run.
+
+## 6. Remediation results (local)
+
+| Check | Result |
+|---|---|
+| `uv lock --check --python 3.11` | Exit 0; 188 packages |
+| `uv sync --locked --python 3.11 …` | Exit 0 in 7 s after adding `pyarrow` and correcting the locked package version |
+| General mypy (`--no-incremental`) | Exit 0; **0 errors in 91 source files** |
+| Mypy slice | Exit 0; **0 errors in 31 source files** |
+| Ruff / Black on tracked files | Exit 0; 239 tracked Python files |
+| gitleaks HEAD with classified config | Exit 0 in 9 s; 0 findings |
+| gitleaks full history with classified config | Exit 0 in 38 s; 0 findings |
+| `scripts/verify.sh` with Docker explicitly skipped | Exit 0 in 296 s initially; final rerun exit 0 in **192 s**, all mandatory non-Docker gates passed |
+| Full pytest, same coverage scope as baseline | **893 total, 878 passed, 0 failed, 0 errors, 15 skipped** in 99 s |
+| Coverage | **71.2888%** standalone; **71.31%** in the final verifier run; floor remains 30% |
+| Docker image build (initial repaired Dockerfile) | Exit 0 in 2,119 s; image 17.9 GB |
+| Docker HTTP smoke | Exit 0 in 11 s; `/health` 200 and `/version` 200 against the real container |
+| BuildKit wheel bind-mount optimization | Final local image size **NO MEDIDO**: export exceeded the local wait budget; the initial repaired image smoke passed and CI will verify the optimized build |
+
+The initial 17.9 GB image permanently copied the builder wheel directory. The final Dockerfile uses a BuildKit bind mount so those wheels are not retained in the runtime image. The optimized export was still running when the branch was prepared for CI, so no final local size is claimed; the PR's Build & Publish check is the acceptance evidence for that optimization.
