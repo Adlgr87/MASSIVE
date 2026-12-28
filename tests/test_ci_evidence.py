@@ -140,6 +140,7 @@ def test_secret_scan_uses_path_scoped_allowlists_and_negative_control() -> None:
     workflow = (ROOT / ".github/workflows/secret_scan.yml").read_text(encoding="utf-8")
     assert workflow.count("GITLEAKS_CONFIG: configs/gitleaks.toml") == 2
     assert "fetch-depth: 0" in workflow
+    assert "cancel-in-progress: false" in workflow
     assert "if: github.event_name != 'schedule'" in workflow
     assert "if: github.event_name == 'schedule'" in workflow
     assert "./scripts/test_gitleaks_allowlist.sh" in workflow
@@ -155,10 +156,14 @@ def test_docker_smoke_checks_nginx_port_endpoints_and_mime_types() -> None:
     assert "COPY --from=builder-py /wheels /wheels" not in dockerfile
     assert "RUN --mount=type=bind,from=builder-py" in dockerfile
     assert "include /etc/nginx/mime.types;" in nginx
+    assert "client_max_body_size 10m;" in nginx
+    assert "openapi/v1\\.json" in nginx
+    assert "https://cdn.jsdelivr.net" in nginx
+    assert "'unsafe-inline'" in nginx
     assert "docker run -d" in script
     assert '-p "127.0.0.1:${PORT}:80"' in script
     assert "http://127.0.0.1:8000" not in script
-    for endpoint in ("/health", "/version", "/docs", "/openapi.json"):
+    for endpoint in ("/health", "/version", "/docs", "/openapi.json", "/openapi/v1.json"):
         assert endpoint in script
         assert endpoint in workflow
     assert "application/json" in script
@@ -166,6 +171,7 @@ def test_docker_smoke_checks_nginx_port_endpoints_and_mime_types() -> None:
     assert "text/css" in script
     assert "javascript" in script
     assert "http://127.0.0.1:8000" not in workflow
+    assert "if-no-files-found: error" in workflow
 
 
 def test_verify_restores_deterministic_guardrails_and_both_shas() -> None:
@@ -173,6 +179,9 @@ def test_verify_restores_deterministic_guardrails_and_both_shas() -> None:
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert 'run_gate "g1-guardrails" "$PY" scripts/guardrails.py' in verify
+    assert 'rm -rf "$ARTIFACTS"' in verify
+    assert 'UV_PROJECT_ENVIRONMENT="$VENV"' in verify
+    assert "mapfile" not in verify
     assert "--head-sha" in verify
     assert "--merge-sha" in verify
     assert "deterministic G-1 guardrails" in makefile

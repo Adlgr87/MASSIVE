@@ -66,6 +66,7 @@ jobs:
           check /version json version
           check /docs html docs
           check /openapi.json json openapi
+          check /openapi/v1.json json openapi-v1
           js_path="$(docker compose exec -T massive find /usr/share/nginx/html/assets -type f -name '*.js' -print -quit)"
           css_path="$(docker compose exec -T massive find /usr/share/nginx/html/assets -type f -name '*.css' -print -quit)"
           test -n "$js_path"
@@ -79,7 +80,7 @@ jobs:
         with:
           name: docker-e2e-evidence
           path: artifacts/docker-e2e/
-          if-no-files-found: warn
+          if-no-files-found: error
 
       - name: Tear down
         if: always()

@@ -190,7 +190,7 @@ jobs:
         with:
           name: docker-smoke
           path: artifacts/docker/
-          if-no-files-found: warn
+          if-no-files-found: error
 
       - name: Upload Docker image digest
         run: echo "image=ghcr.io/adlgr87/massive:${{ steps.meta.outputs.version }}" >> "$GITHUB_OUTPUT"

@@ -85,8 +85,8 @@ curl -fsS localhost:80/docs
 The **canonical** Docker path uses `docker-compose.yml` + the multi-stage
 `Dockerfile` (`builder-py` → `builder-fe` → `runtime`). It runs **supervisord**
 as a **non-root user**: `uvicorn` (FastAPI, `:8000`) + **nginx** (`:80`, serving
-the React SPA + proxying `/api/`, `/v1/`, `/docs`, `/health`, `/ready`,
-`/version`, `/metrics`). `setcap` grants nginx the `CAP_NET_BIND_SERVICE`
+the React SPA + proxying `/api/`, `/v1/`, `/docs`, `/openapi.json`,
+`/openapi/v1.json`, `/health`, `/ready`, `/version`, `/metrics`). `setcap` grants nginx the `CAP_NET_BIND_SERVICE`
 capability so it can bind `:80` inside the non-root container; security headers
 (CSP, HSTS, X-Frame-Options `DENY`, `nosniff`) are injected at the edge.
 
@@ -99,6 +99,7 @@ capability so it can bind `:80` inside the non-root container; security headers
 ### Reproducible verification
 
 ```bash
+python3 -m pip install uv
 ./scripts/verify.sh
 ```
 
@@ -107,8 +108,8 @@ Ruff and Black on tracked Python files, both mypy gates, deterministic G-1
 guardrails (AST/bare-except, TODO triage, TypeScript contract sync, simulator
 smoke), the full pytest suite with JUnit/coverage artifacts and the existing
 30% floor, strict docs, the seeded offline benchmark, and a real Docker smoke
-through nginx on `:80` (`/health`, `/version`, `/docs`, `/openapi.json`, and
-JS/CSS content types). It prints a final gate table and exits non-zero if a
+through nginx on `:80` (`/health`, `/version`, `/docs`, `/openapi.json`,
+`/openapi/v1.json`, and JS/CSS content types). It prints a final gate table and exits non-zero if a
 mandatory gate fails.
 
 The network-dependent `pip-audit` G-1 check remains available in

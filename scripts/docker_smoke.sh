@@ -85,6 +85,7 @@ request /health health json
 request /version version json
 request /docs docs html
 request /openapi.json openapi json
+request /openapi/v1.json openapi-v1 json
 
 js_path="$(docker exec "$CONTAINER" find /usr/share/nginx/html/assets -type f -name '*.js' -print -quit 2>/dev/null || true)"
 css_path="$(docker exec "$CONTAINER" find /usr/share/nginx/html/assets -type f -name '*.css' -print -quit 2>/dev/null || true)"
@@ -101,7 +102,7 @@ import pathlib
 import sys
 
 artifacts = pathlib.Path(sys.argv[1])
-for name in ("health.json", "version.body", "openapi.body"):
+for name in ("health.json", "version.body", "openapi.body", "openapi-v1.body"):
     json.loads((artifacts / name).read_text())
 if "<html" not in (artifacts / "docs.body").read_text(errors="ignore").lower():
     raise SystemExit("Docker smoke failed: /docs did not return HTML")

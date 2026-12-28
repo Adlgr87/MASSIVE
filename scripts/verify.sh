@@ -13,6 +13,7 @@ SKIP_INSTALL="${SKIP_INSTALL:-0}"
 SKIP_DOCKER="${SKIP_DOCKER:-0}"
 START_SECONDS="$(date +%s)"
 
+rm -rf "$ARTIFACTS"
 mkdir -p "$ARTIFACTS/junit" "$ARTIFACTS/coverage" "$ARTIFACTS/evidence" \
   "$ARTIFACTS/benchmark" "$ARTIFACTS/docker"
 
@@ -43,8 +44,9 @@ run_gate() {
 if [ "$SKIP_INSTALL" = "1" ]; then
   echo "SKIP_INSTALL=1: using the existing isolated environment at $VENV"
 else
-  run_gate "isolated-install" uv sync --locked --python "$PYTHON" \
-    --extra dev --extra api --extra llm --extra scientific --extra ml --extra docs
+  run_gate "isolated-install" env UV_PROJECT_ENVIRONMENT="$VENV" uv sync --locked \
+    --python "$PYTHON" --extra dev --extra api --extra llm --extra scientific \
+    --extra ml --extra docs
   if [ "${gate_results[${#gate_results[@]}-1]}" != "PASS" ]; then
     echo "Cannot continue without the locked environment." >&2
     exit 1
@@ -57,7 +59,10 @@ if [ ! -x "$PY" ]; then
   exit 1
 fi
 
-mapfile -d '' py_files < <(git ls-files -z '*.py')
+py_files=()
+while IFS= read -r -d '' file; do
+  py_files+=("$file")
+done < <(git ls-files -z '*.py')
 if [ "${#py_files[@]}" -eq 0 ]; then
   echo "No tracked Python files found." >&2
   exit 1
