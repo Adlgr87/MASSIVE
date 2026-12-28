@@ -42,4 +42,11 @@ stopwords = [
   "your_twitter_bearer_token_here",
   "your_reddit_client_id_here",
   "your_reddit_client_secret_here",
+  # Ground-truth negative test: deliberately wrong unlock key.
+  "wrong_key_12345",
+  # Documentation example uses a localhost-only placeholder.
+  "mi-clave",
+  # Historical UI object keys, not credentials.
+  "tab1_temporal_horizon_days",
+  "fragmentacion_3_grupos",
 ]
