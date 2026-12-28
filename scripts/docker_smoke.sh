@@ -96,6 +96,13 @@ fi
 request "/${js_path#/usr/share/nginx/html/}" asset-js javascript
 request "/${css_path#/usr/share/nginx/html/}" asset-css css
 
+grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' "$ARTIFACTS/docs.headers.txt"
+grep -qi '^Content-Security-Policy:.*unsafe-inline' "$ARTIFACTS/docs.headers.txt"
+if grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' "$ARTIFACTS/health.headers.txt"; then
+  echo "Docker smoke failed: docs-only CSP leaked to /health" >&2
+  exit 1
+fi
+
 python3 - "$ARTIFACTS" <<'PY'
 import json
 import pathlib

@@ -73,6 +73,12 @@ jobs:
           test -n "$css_path"
           check "/${js_path#/usr/share/nginx/html/}" javascript asset-js
           check "/${css_path#/usr/share/nginx/html/}" css asset-css
+          grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' artifacts/docker-e2e/docs.headers
+          grep -qi '^Content-Security-Policy:.*unsafe-inline' artifacts/docker-e2e/docs.headers
+          if grep -qi '^Content-Security-Policy:.*cdn.jsdelivr.net' artifacts/docker-e2e/health.headers; then
+            echo "docs-only CSP leaked to /health" >&2
+            exit 1
+          fi
 
       - name: Upload Docker E2E evidence
         if: always()

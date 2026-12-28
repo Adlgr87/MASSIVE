@@ -160,6 +160,9 @@ def test_docker_smoke_checks_nginx_port_endpoints_and_mime_types() -> None:
     assert "openapi/v1\\.json" in nginx
     assert "https://cdn.jsdelivr.net" in nginx
     assert "'unsafe-inline'" in nginx
+    assert 'add_header Content-Security-Policy "$content_security_policy" always;' in nginx
+    assert "cdn.jsdelivr.net" in script
+    assert "cdn.jsdelivr.net" in workflow
     assert "docker run -d" in script
     assert '-p "127.0.0.1:${PORT}:80"' in script
     assert "http://127.0.0.1:8000" not in script
