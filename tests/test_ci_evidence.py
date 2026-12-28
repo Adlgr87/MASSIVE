@@ -90,6 +90,8 @@ def test_secret_scan_uses_classified_config_in_both_jobs() -> None:
     workflow = (ROOT / ".github/workflows/secret_scan.yml").read_text(encoding="utf-8")
     assert workflow.count("GITLEAKS_CONFIG: configs/gitleaks.toml") == 2
     assert "fetch-depth: 0" in workflow
+    assert "if: github.event_name != 'schedule'" in workflow
+    assert "if: github.event_name == 'schedule'" in workflow
 
 
 def test_docker_smoke_checks_real_container_from_host() -> None:
