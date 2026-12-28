@@ -22,6 +22,7 @@ dependencies = [
   "pgmpy>=1.1.0",
   "nashpy>=0.0.43",
   "dask>=2024.0.0",
+  "pyarrow>=14.0",
   "torch>=2.2",
 ]
 
