@@ -24,14 +24,12 @@ def _write_evidence(tmp_path: Path, *, xml_percent: float = 50.0) -> dict[str, P
         encoding="utf-8",
     )
     coverage_json = tmp_path / "coverage.json"
-    coverage_json.write_text(
-        json.dumps({"totals": {"percent_covered": 50.0}}), encoding="utf-8"
-    )
+    coverage_json.write_text(json.dumps({"totals": {"percent_covered": 50.0}}), encoding="utf-8")
     coverage_xml = tmp_path / "coverage.xml"
     coverage_xml.write_text(
         f'<coverage line-rate="{xml_percent / 100.0}" lines-valid="100" '
         f'lines-covered="{int(xml_percent)}" branches-valid="0" branches-covered="0">'
-        '<packages/></coverage>',
+        "<packages/></coverage>",
         encoding="utf-8",
     )
     duration = tmp_path / "duration.txt"
@@ -102,5 +100,5 @@ def test_docker_smoke_checks_real_container_from_host() -> None:
     assert "COPY --from=builder-py /wheels /wheels" not in dockerfile
     assert "RUN --mount=type=bind,from=builder-py" in dockerfile
     assert "docker run -d" in script
-    assert 'http://127.0.0.1:${PORT}/health' in script
-    assert 'http://127.0.0.1:${PORT}/version' in script
+    assert "http://127.0.0.1:${PORT}/health" in script
+    assert "http://127.0.0.1:${PORT}/version" in script

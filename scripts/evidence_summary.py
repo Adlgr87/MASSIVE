@@ -24,7 +24,12 @@ def junit_counts(path: Path) -> dict[str, int]:
         raise ValueError(f"No testsuite found in {path}")
 
     counts = {"total": 0, "failures": 0, "errors": 0, "skipped": 0}
-    attributes = {"total": "tests", "failures": "failures", "errors": "errors", "skipped": "skipped"}
+    attributes = {
+        "total": "tests",
+        "failures": "failures",
+        "errors": "errors",
+        "skipped": "skipped",
+    }
     for suite in suites:
         for key, attribute in attributes.items():
             counts[key] += int(suite.attrib.get(attribute, "0"))
@@ -48,9 +53,7 @@ def coverage_percent(json_path: Path, xml_path: Path) -> float:
     branches_covered = int(xml_root.attrib["branches-covered"])
     xml_percent = 100.0 * (lines_covered + branches_covered) / (lines_valid + branches_valid)
     if not math.isclose(percent, xml_percent, abs_tol=0.02):
-        raise ValueError(
-            f"Coverage JSON/XML mismatch: json={percent:.4f}% xml={xml_percent:.4f}%"
-        )
+        raise ValueError(f"Coverage JSON/XML mismatch: json={percent:.4f}% xml={xml_percent:.4f}%")
     return percent
 
 
