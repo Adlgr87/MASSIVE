@@ -123,6 +123,9 @@ def test_lint_and_publish_use_tracked_files_and_pins() -> None:
         assert "git ls-files -z '*.py'" in workflow
         assert '"ruff==0.16.3"' in workflow
         assert '"black==24.10.0"' in workflow
+    publish = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    assert "github.repository_owner" not in publish
+    assert "ghcr.io/adlgr87/massive" in publish
 
 
 def test_secret_scan_uses_path_scoped_allowlists_and_negative_control() -> None:

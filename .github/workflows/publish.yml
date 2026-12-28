@@ -158,7 +158,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/massive
+          images: ghcr.io/adlgr87/massive
           tags: |
             type=sha,format=long
             type=ref,event=branch
@@ -181,7 +181,7 @@ jobs:
 
       - name: Run Docker smoke test
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/massive:sha-${{ github.sha }}
+          IMAGE: ghcr.io/adlgr87/massive:sha-${{ github.sha }}
         run: ./scripts/docker_smoke.sh "$IMAGE"
 
       - name: Upload Docker smoke evidence
@@ -193,7 +193,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload Docker image digest
-        run: echo "image=ghcr.io/${{ github.repository_owner }}/massive:${{ steps.meta.outputs.version }}" >> "$GITHUB_OUTPUT"
+        run: echo "image=ghcr.io/adlgr87/massive:${{ steps.meta.outputs.version }}" >> "$GITHUB_OUTPUT"
 
   # --- 8. Publish to PyPI (on release or tag) -------------------------------
   publish-pypi:
@@ -244,7 +244,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/massive
+          images: ghcr.io/adlgr87/massive
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -274,7 +274,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/massive
+          images: ghcr.io/adlgr87/massive
           tags: type=sha,format=long
       - name: Build image (no push)
         uses: docker/build-push-action@v6
