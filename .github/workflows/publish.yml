@@ -146,6 +146,7 @@ jobs:
   build-image:
     name: Build Docker Image
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [lint, test, frontend-build, benchmark, docs]
     steps:
       - uses: actions/checkout@v4
@@ -174,7 +175,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           load: true
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=min
           build-args: |
             PYTHON_VERSION=3.11
 

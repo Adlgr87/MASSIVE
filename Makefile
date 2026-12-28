@@ -37,7 +37,7 @@ format: ## Apply ruff --fix + black
 typecheck: ## Gradual mypy slice
 	$(BIN)/python scripts/typecheck_slice.py
 
-verify: ## Full verification harness (lint, types, tests, docs, G-1 guardrails)
+verify: ## Full verification harness (lint, types, tests, docs, deterministic G-1 guardrails)
 	./scripts/verify.sh
 
 verify-baseline: ## Snapshot audit baseline -> reports/audit_baseline.json

@@ -103,10 +103,17 @@ capability so it can bind `:80` inside the non-root container; security headers
 ```
 
 This uses `uv` to create/update the isolated `.venv` from `uv.lock`, then runs
-Ruff and Black on tracked Python files, both mypy gates, the full pytest suite
-with JUnit/coverage artifacts and the existing 30% floor, strict docs, the
-seeded offline benchmark, and a real Docker `/health` + `/version` smoke. It
-prints a final gate table and exits non-zero if a mandatory gate fails.
+Ruff and Black on tracked Python files, both mypy gates, deterministic G-1
+guardrails (AST/bare-except, TODO triage, TypeScript contract sync, simulator
+smoke), the full pytest suite with JUnit/coverage artifacts and the existing
+30% floor, strict docs, the seeded offline benchmark, and a real Docker smoke
+through nginx on `:80` (`/health`, `/version`, `/docs`, `/openapi.json`, and
+JS/CSS content types). It prints a final gate table and exits non-zero if a
+mandatory gate fails.
+
+The network-dependent `pip-audit` G-1 check remains available in
+`./scripts/verify_harness.py --baseline`. `verify.sh` does not claim to run that
+network-dependent check; use the baseline harness explicitly when it is needed.
 
 Evidence is written under `artifacts/` (ignored by git). On a host without a
 Docker daemon, use `SKIP_DOCKER=1 ./scripts/verify.sh` and record the smoke as

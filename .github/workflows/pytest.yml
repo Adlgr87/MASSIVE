@@ -162,7 +162,9 @@ jobs:
             --coverage-json artifacts/coverage/coverage.json \
             --coverage-xml artifacts/coverage/coverage.xml \
             --duration-file artifacts/evidence/duration.txt \
-            --output artifacts/evidence/summary.md
+            --output artifacts/evidence/summary.md \
+            --head-sha "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --merge-sha "${{ github.sha }}"
       - name: Enforce required jobs
         env:
           CORE: ${{ needs.core.result }}

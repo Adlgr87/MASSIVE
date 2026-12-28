@@ -70,6 +70,7 @@ run_gate "mypy-slice" "$PY" scripts/typecheck_slice.py
 run_gate "mypy-general" env PYTHONHASHSEED=42 "$PY" -m mypy --no-incremental \
   --config-file pyproject.toml massive/ backend/ services/ massive_core/ \
   interpreter_layer.py langchain_workflows.py
+run_gate "g1-guardrails" "$PY" scripts/guardrails.py
 
 run_gate "pytest" env PYTHONHASHSEED=42 COVERAGE_FILE="$ARTIFACTS/.coverage" \
   "$PY" -m pytest tests/ -q --tb=short \
@@ -115,7 +116,8 @@ if [ -f "$ARTIFACTS/junit/junit.xml" ] \
     --coverage-xml "$ARTIFACTS/coverage/coverage.xml" \
     --duration-file "$ARTIFACTS/evidence/duration.txt" \
     --output "$ARTIFACTS/evidence/summary.md" \
-    --sha "$(git rev-parse HEAD)"
+    --head-sha "$(git rev-parse HEAD)" \
+    --merge-sha "$(git rev-parse HEAD)"
 else
   record "evidence-summary" "FAIL"
 fi
