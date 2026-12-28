@@ -58,13 +58,13 @@ The gradual slice is green. The expanded general command reports 36 errors in 8 
 | File | Errors | Cause |
 |---|---:|---|
 | `massive/core/schemas.py` | 3 | `ParamEntry.value` permits intervals; scalar call sites do not narrow |
-| `massive/core/physics_calibration.py` | 9 | Same scalar/interval narrowing issue |
+| `massive/core/physics_calibration.py` | 8 | Same scalar/interval narrowing issue |
 | `massive/core/backtesting.py` | 2 | NumPy scalar typing around `np.std` |
-| `massive/core/abcsbi.py` | 9 | Reused index variable with array/int types; optional fitted arrays not narrowed |
-| `massive/core/convergence_certifier.py` | 5 | Conditional import redefinition; scalar typing after `np.isscalar` |
+| `massive/core/abcsbi.py` | 8 | Reused index variable with array/int types; optional fitted arrays not narrowed |
+| `massive/core/convergence_certifier.py` | 4 | Conditional import redefinition; scalar typing after `np.isscalar` |
 | `massive/cli/main.py` | 2 | Pydantic `Field` defaults written positionally |
 | `langchain_workflows.py` | 3 | LangChain expects `SecretStr`, not `str` |
-| `interpreter_layer.py` | 5 | Provider client/chain variables inferred from first branch; nullable response content |
+| `interpreter_layer.py` | 6 | Provider client/chain variables inferred from first branch; nullable response content |
 
 No global `ignore_errors`, `|| true`, or `continue-on-error` was used.
 
@@ -84,7 +84,7 @@ Scans used `configs/gitleaks.toml`, `--redact`, and JSON reports outside the rep
 - HEAD scan: 1 finding, exit 1, 4 s.
 - Full-history scan (`--log-opts='--all'`): 6 findings, exit 1, 87 s.
 - No real credential was identified. History rewriting is neither needed nor authorized.
-- Planned remediation: wire the existing config into Actions and add only the classified non-secret fixture stopwords.
+- Remediation: wire the existing config into Actions and add only path/regex-scoped allowances for the classified non-secret fixtures and documentation placeholders.
 
 ## 5. Structural findings and limitations
 
@@ -115,3 +115,21 @@ Scans used `configs/gitleaks.toml`, `--redact`, and JSON reports outside the rep
 | BuildKit wheel bind-mount optimization | Exit 0 in 2,202 s; final image **11.27 GB**; smoke exit 0 in 7 s with `/health` 200 and `/version` 200 |
 
 The initial 17.9 GB image permanently copied the builder wheel directory. The final Dockerfile uses a BuildKit bind mount so those wheels are not retained in the runtime image, reducing the measured image size to 11.27 GB. The optimized image was built and smoked successfully on this host.
+
+## 7. QA remediation
+
+| Check | Result |
+|---|---|
+| nginx MIME configuration | `include /etc/nginx/mime.types;` added; JS served as `application/javascript`, CSS as `text/css` |
+| Docker smoke through nginx `:80` | Exit 0 in 7 s; `/health`, `/version`, `/docs`, `/openapi.json` all HTTP 200 with `application/json` / `text/html`; JS/CSS MIME checks passed |
+| Docker E2E workflow | Now waits on nginx `:80` and asserts the same endpoints/content types; uploads `docker-e2e-evidence` with `if: always()` |
+| gitleaks configuration | No global stopwords; five `condition = "AND"` path/regex allowlists |
+| gitleaks HEAD (`--log-opts=-1`) | Exit 0; 1 commit scanned; 0 findings |
+| gitleaks full history (`--log-opts=--all`) | Exit 0 in 54 s; 390 commits scanned; 0 findings |
+| gitleaks out-of-path negative control | Exit 0; exact fixture accepted only in the allowed path and rejected outside it |
+| Deterministic G-1 guardrails | AST/bare-except, TODO triage, TypeScript contract sync, and simulator smoke all passed |
+| Evidence validation | JUnit counters reconciled against `<testcase>` elements; coverage counts and finite positive duration validated; head and merge SHAs published separately |
+| mypy baseline table | Eight rows now sum to the measured 36 errors |
+| `scripts/verify.sh` after QA fixes | Exit 0 in **136 s** with Docker explicitly skipped; **901 total, 886 passed, 0 failed, 0 errors, 15 skipped**; **70.99%** coverage |
+
+`pip-audit` remains available in `scripts/verify_harness.py --baseline`; README and Makefile explicitly distinguish that network-dependent check from the deterministic default `verify.sh` gate.

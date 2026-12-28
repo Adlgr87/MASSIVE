@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,12 @@ SPEC.loader.exec_module(evidence_summary)
 def _write_evidence(tmp_path: Path, *, xml_percent: float = 50.0) -> dict[str, Path]:
     junit = tmp_path / "junit.xml"
     junit.write_text(
-        '<testsuites><testsuite tests="5" failures="1" errors="1" skipped="1"/></testsuites>',
+        '<testsuites><testsuite tests="5" failures="1" errors="1" skipped="1">'
+        '<testcase name="passed-1"/><testcase name="passed-2"/>'
+        '<testcase name="failed"><failure/></testcase>'
+        '<testcase name="errored"><error/></testcase>'
+        '<testcase name="skipped"><skipped/></testcase>'
+        "</testsuite></testsuites>",
         encoding="utf-8",
     )
     coverage_json = tmp_path / "coverage.json"
@@ -52,19 +58,50 @@ def test_evidence_summary_reconciles_junit_and_coverage(tmp_path: Path) -> None:
         coverage=coverage,
         duration=evidence_summary.read_duration(paths["duration"]),
         scope="test-scope",
-        sha="abc123",
+        head_sha="abc1234",
+        merge_sha="def5678",
         run_url="https://example.invalid/run/1",
     )
     assert "| Tests total | 5 |" in markdown
     assert "| Passed | 2 |" in markdown
     assert "| Coverage | 50.00% |" in markdown
     assert "| Verification duration | 12.5 s |" in markdown
+    assert "- Head SHA: `abc1234`" in markdown
+    assert "- Merge SHA: `def5678`" in markdown
 
 
 def test_evidence_summary_rejects_coverage_mismatch(tmp_path: Path) -> None:
     paths = _write_evidence(tmp_path, xml_percent=49.0)
     with pytest.raises(ValueError, match="mismatch"):
         evidence_summary.coverage_percent(paths["coverage_json"], paths["coverage_xml"])
+
+
+def test_evidence_summary_rejects_junit_counter_mismatch(tmp_path: Path) -> None:
+    paths = _write_evidence(tmp_path)
+    paths["junit"].write_text(
+        '<testsuites><testsuite tests="6" failures="1" errors="1" skipped="1">'
+        '<testcase name="passed-1"/><testcase name="passed-2"/>'
+        '<testcase name="failed"><failure/></testcase>'
+        '<testcase name="errored"><error/></testcase>'
+        '<testcase name="skipped"><skipped/></testcase>'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="total does not match testcases"):
+        evidence_summary.junit_counts(paths["junit"])
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "nan", "inf"])
+def test_evidence_summary_rejects_invalid_duration(tmp_path: Path, value: str) -> None:
+    path = tmp_path / "duration.txt"
+    path.write_text(value, encoding="utf-8")
+    with pytest.raises(ValueError, match="finite positive"):
+        evidence_summary.read_duration(path)
+
+
+def test_evidence_summary_rejects_invalid_sha() -> None:
+    with pytest.raises(ValueError, match="Invalid head SHA"):
+        evidence_summary.validate_sha("not-a-sha", "head SHA")
 
 
 def test_pytest_workflow_publishes_evidence_and_keeps_floor() -> None:
@@ -75,6 +112,8 @@ def test_pytest_workflow_publishes_evidence_and_keeps_floor() -> None:
     assert "--cov-fail-under=30" in workflow
     assert workflow.count("if: always()") >= 6
     assert "needs: [core, scientific, api, full]" in workflow
+    assert "--head-sha" in workflow
+    assert "--merge-sha" in workflow
 
 
 def test_lint_and_publish_use_tracked_files_and_pins() -> None:
@@ -86,21 +125,63 @@ def test_lint_and_publish_use_tracked_files_and_pins() -> None:
         assert '"black==24.10.0"' in workflow
 
 
-def test_secret_scan_uses_classified_config_in_both_jobs() -> None:
+def test_secret_scan_uses_path_scoped_allowlists_and_negative_control() -> None:
+    config = tomllib.loads((ROOT / "configs/gitleaks.toml").read_text(encoding="utf-8"))
+    allowlists = config["allowlists"]
+    assert allowlists
+    assert all("stopwords" not in allowlist for allowlist in allowlists)
+    assert all(allowlist.get("condition") == "AND" for allowlist in allowlists)
+    assert all(allowlist.get("paths") for allowlist in allowlists)
+    assert all(allowlist.get("regexes") for allowlist in allowlists)
+
     workflow = (ROOT / ".github/workflows/secret_scan.yml").read_text(encoding="utf-8")
     assert workflow.count("GITLEAKS_CONFIG: configs/gitleaks.toml") == 2
     assert "fetch-depth: 0" in workflow
     assert "if: github.event_name != 'schedule'" in workflow
     assert "if: github.event_name == 'schedule'" in workflow
+    assert "./scripts/test_gitleaks_allowlist.sh" in workflow
 
 
-def test_docker_smoke_checks_real_container_from_host() -> None:
+def test_docker_smoke_checks_nginx_port_endpoints_and_mime_types() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     script = (ROOT / "scripts/docker_smoke.sh").read_text(encoding="utf-8")
+    nginx = (ROOT / "docker/nginx.conf").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/docker-e2e.yml").read_text(encoding="utf-8")
     assert "COPY docker/nginx.conf" in dockerfile
     assert "COPY docker/supervisord.conf" in dockerfile
     assert "COPY --from=builder-py /wheels /wheels" not in dockerfile
     assert "RUN --mount=type=bind,from=builder-py" in dockerfile
+    assert "include /etc/nginx/mime.types;" in nginx
     assert "docker run -d" in script
-    assert "http://127.0.0.1:${PORT}/health" in script
-    assert "http://127.0.0.1:${PORT}/version" in script
+    assert '-p "127.0.0.1:${PORT}:80"' in script
+    assert "http://127.0.0.1:8000" not in script
+    for endpoint in ("/health", "/version", "/docs", "/openapi.json"):
+        assert endpoint in script
+        assert endpoint in workflow
+    assert "application/json" in script
+    assert "text/html" in script
+    assert "text/css" in script
+    assert "javascript" in script
+    assert "http://127.0.0.1:8000" not in workflow
+
+
+def test_verify_restores_deterministic_guardrails_and_both_shas() -> None:
+    verify = (ROOT / "scripts/verify.sh").read_text(encoding="utf-8")
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert 'run_gate "g1-guardrails" "$PY" scripts/guardrails.py' in verify
+    assert "--head-sha" in verify
+    assert "--merge-sha" in verify
+    assert "deterministic G-1 guardrails" in makefile
+    assert "pip-audit" in readme
+    assert "verify_harness.py --baseline" in readme
+
+
+def test_audit_mypy_baseline_table_reconciles() -> None:
+    audit = (ROOT / "docs/team/AUDIT.md").read_text(encoding="utf-8")
+    section = audit.split("## 3. mypy baseline", 1)[1].split("## 4.", 1)[0]
+    rows = [line for line in section.splitlines() if line.startswith("| `")]
+    counts = [int(line.split("|")[2].strip()) for line in rows]
+    assert len(rows) == 8
+    assert sum(counts) == 36
+    assert "36 errors in 8 files" in section

@@ -9,19 +9,19 @@
 | Priority | Work | Acceptance criterion | Status |
 |---|---|---|---|
 | P0-1 | Use `pyproject.toml` as the only mypy config; fix the measured type errors without global suppression | Slice and expanded general mypy exit 0 on the final SHA; file/error counts published | Complete locally: 0 errors in 91 files; slice 0 in 31 |
-| P0-2 | Classify gitleaks findings, wire `configs/gitleaks.toml`, allowlist only proven non-secret fixtures | Incremental and full-history scans exit 0; 0 unexplained findings; no values published | Complete locally: HEAD and full-history exit 0 |
-| P0-3 | Pin Ruff/Black from `pyproject.toml`; lint only `git ls-files '*.py'`; repair Docker config paths and smoke | Same SHA gives same lint verdict; real container returns `/health` 200 and `/version` 200 | Complete locally: smoke 200/200; optimized image 11.27 GB |
+| P0-2 | Classify gitleaks findings, wire `configs/gitleaks.toml`, allowlist only proven non-secret fixtures with path/regex-scoped AND conditions | Incremental and full-history scans exit 0; out-of-path negative control fails detection; 0 unexplained findings; no values published | Complete locally: HEAD and full-history exit 0; negative control rejects outside path |
+| P0-3 | Pin Ruff/Black from `pyproject.toml`; lint only `git ls-files '*.py'`; repair Docker config paths and nginx MIME/smoke | Same SHA gives same lint verdict; nginx `:80` returns `/health`, `/version`, `/docs`, `/openapi.json` 200 and valid JS/CSS Content-Type | Complete locally: smoke 200/200; optimized image 11.27 GB |
 | P0-3b | Reconcile `pyproject.toml`, `requirements.txt`, and `uv.lock` for `pyarrow` and package version | `uv sync --locked --python 3.11 …` succeeds from a clean environment | Complete locally: locked sync exit 0 |
 | P1-1 | Publish JUnit, coverage XML/JSON, duration, and a job-summary table from `pytest.yml` | Artifacts use `if: always()`; totals reconcile; coverage floor remains 30% | Implemented; final-SHA CI pending |
 | P1-1b | Add a final evidence job that validates artifacts and enforces dependency results | Evidence job fails on missing/invalid artifacts or failed required jobs | Implemented; final-SHA CI pending |
-| P2 | Add `scripts/verify.sh` as the single reproducible local command | Runs lint, types, tests, docs, benchmark, and Docker smoke; prints a final table; non-zero on mandatory failure | Complete locally |
+| P2 | Add `scripts/verify.sh` as the single reproducible local command | Runs lint, types, deterministic G-1 guardrails, tests, docs, benchmark, and Docker smoke; prints a final table; non-zero on mandatory failure | Complete locally |
 | P2 | Add workflow/evidence contract tests | Tests fail if a gate is silenced, config path is missing, or evidence files are invalid | Complete locally |
 
 ## Execution order
 
 1. Record the measured baseline in `docs/team/AUDIT.md`.
 2. Fix the mypy errors with type-only narrowing, explicit scalar validation, or correct SDK types.
-3. Add only classified non-secret gitleaks stopwords and enable the config in Actions.
+3. Add only classified non-secret gitleaks path/regex allowlists with AND conditions and enable the config in Actions.
 4. Make lint/publication deterministic and repair the Docker image smoke.
 5. Add JUnit/coverage/job-summary evidence and the final evidence gate.
 6. Add `scripts/verify.sh`, workflow contract tests, and documentation.
