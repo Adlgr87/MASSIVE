@@ -27,18 +27,18 @@ test-cov: ## Run tests with coverage report
 	$(BIN)/python -m pytest tests/ -q --cov --cov-report=term-missing
 
 lint: ## ruff + black --check
-	$(BIN)/ruff check .
-	$(BIN)/black --check .
+	git ls-files -z '*.py' | xargs -0 $(BIN)/ruff check
+	git ls-files -z '*.py' | xargs -0 $(BIN)/black --check
 
 format: ## Apply ruff --fix + black
-	$(BIN)/ruff check . --fix
-	$(BIN)/black .
+	git ls-files -z '*.py' | xargs -0 $(BIN)/ruff check --fix
+	git ls-files -z '*.py' | xargs -0 $(BIN)/black
 
 typecheck: ## Gradual mypy slice
 	$(BIN)/python scripts/typecheck_slice.py
 
 verify: ## Full verification harness (lint, types, tests, docs, G-1 guardrails)
-	$(PYTHON) scripts/verify_harness.py
+	./scripts/verify.sh
 
 verify-baseline: ## Snapshot audit baseline -> reports/audit_baseline.json
 	$(PYTHON) scripts/verify_harness.py --baseline
