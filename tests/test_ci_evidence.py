@@ -117,23 +117,22 @@ def test_pytest_workflow_publishes_evidence_and_keeps_floor() -> None:
     assert "--merge-sha" in workflow
 
 
-def _workflow_run_commands(workflow: dict) -> list[str]:
+def _workflow_job_run_commands(workflow: dict, job_name: str) -> list[str]:
     return [
         step["run"]
-        for job in workflow["jobs"].values()
-        for step in job.get("steps", [])
+        for step in workflow["jobs"][job_name].get("steps", [])
         if isinstance(step, dict) and isinstance(step.get("run"), str)
     ]
 
 
 def test_lint_and_publish_use_tracked_files_and_pins() -> None:
     workflows = {}
-    for name in ("lint.yml", "publish.yml"):
+    for name, job_name in (("lint.yml", "lint-python"), ("publish.yml", "lint")):
         workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
         workflows[name] = workflow
         active_yaml = yaml.safe_dump(workflow)
         assert "mypy.ini" not in active_yaml
-        commands = _workflow_run_commands(workflow)
+        commands = _workflow_job_run_commands(workflow, job_name)
         assert "git ls-files -z '*.py' | xargs -0 ruff check" in commands
         assert "git ls-files -z '*.py' | xargs -0 black --check" in commands
 
@@ -145,13 +144,13 @@ def test_lint_and_publish_use_tracked_files_and_pins() -> None:
         'pyproject["project"]["optional-dependencies"]["dev"]' in command
         and '{"ruff", "black", "mypy"}' in command
         and "pip install -r /tmp/lint-pins.txt" in command
-        for command in _workflow_run_commands(workflows["lint.yml"])
+        for command in _workflow_job_run_commands(workflows["lint.yml"], "lint-python")
     )
 
     publish = workflows["publish.yml"]
     assert any(
         'pip install "ruff==0.16.3" "black==24.10.0"' in command
-        for command in _workflow_run_commands(publish)
+        for command in _workflow_job_run_commands(publish, "lint")
     )
     active_publish = yaml.safe_dump(publish)
     assert "github.repository_owner" not in active_publish
