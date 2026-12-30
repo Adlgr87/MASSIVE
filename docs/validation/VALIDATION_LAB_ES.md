@@ -23,6 +23,10 @@ Calibración, pronóstico ciego, recuperación sintética y sensibilidad Morris 
 
 El FAIL real reproducido y las correcciones de pipeline están documentados en [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md). No se cambió ningún threshold ni split de datos reales.
 
+## Selección de protocolo solo train
+
+`make validate-lab-select` construye folds walk-forward dentro de los slices externos de entrenamiento y compara objetivos de calibración, rondas ABC, muestreo/resumen de ensemble, mezclas con persistencia e intervalos raw/conformales con selección leave-one-fold-out. El comando escribe un reporte JSON estricto y una configuración YAML seleccionada en `reports/validation_lab/phase2/`; su API pública solo acepta arrays de entrenamiento. La configuración seleccionada se commitea y sella antes de evaluar el holdout final.
+
 ## Inicio rápido
 
 ```bash

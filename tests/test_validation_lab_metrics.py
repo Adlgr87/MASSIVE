@@ -366,6 +366,39 @@ def test_future_holdout_perturbation_cannot_change_predictions() -> None:
     assert first_row["observed"] != changed_row["observed"]
 
 
+def test_weighted_conformal_blend_is_train_only_and_leakage_safe() -> None:
+    case = _case()
+    config = _config([1, 2])
+    config["validation"].update(
+        {
+            "ensemble_sampling": "weighted",
+            "persistence_blend": 0.0,
+            "interval_calibration": {
+                "method": "conformal",
+                "lower_offset": -0.10,
+                "upper_offset": 0.20,
+            },
+        }
+    )
+    candidate = _candidate()
+    first = evaluate_temporal_holdout(case, candidate, config, seed=21)
+    changed_values = case.values.copy()
+    changed_values[6:] = [0.99, 0.01, 0.80, 0.20, 0.70]
+    changed = evaluate_temporal_holdout(
+        replace(case, values=changed_values), candidate, config, seed=21
+    )
+    row = first["cases"][0]
+    origin = float(case.values[row["split_index"] - 1])
+
+    assert row["predictions"] == pytest.approx([origin, origin])
+    np.testing.assert_allclose(row["intervals"], [[origin - 0.10, origin + 0.20]] * 2)
+    assert len(row["ensemble_weights"]) == len(candidate["posterior_samples"])
+    assert row["model_trajectory"][0] == pytest.approx(case.values[0])
+    assert row["predictions"] == changed["cases"][0]["predictions"]
+    assert row["intervals"] == changed["cases"][0]["intervals"]
+    assert row["ensemble_trajectories"] == changed["cases"][0]["ensemble_trajectories"]
+
+
 def test_unsupported_operator_is_blocked_not_scored() -> None:
     result = evaluate_temporal_holdout(
         _case(operator="mean(opinion)"), _candidate(), _config(), seed=3

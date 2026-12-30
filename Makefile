@@ -8,7 +8,7 @@ BIN := $(VENV)/bin
 .PHONY: help install test test-cov lint format typecheck api api-legacy \
         verify verify-baseline cli-verify frontend-install frontend-dev \
         frontend-build benchmark benchmark-all baselines backtests \
-        validate-lab-smoke validate-lab-full validate-cfc clean
+        validate-lab-select validate-lab-smoke validate-lab-full validate-cfc clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -66,6 +66,12 @@ backtests: ## Run G4 blind backtests (day-0 conditions)
 
 validate-cfc: ## Walk-forward validation of CfC corrector (audit)
 	PYTHONHASHSEED=42 $(BIN)/python scripts/validate_cfc_walkforward.py
+
+validate-lab-select: ## Select calibration/ensemble/interval protocol with nested train-only folds
+	PYTHONHASHSEED=42 $(BIN)/python scripts/select_validation_protocol.py \
+		--config configs/validation_lab.yaml \
+		--out reports/validation_lab/phase2/selection.json \
+		--out-config reports/validation_lab/phase2/selected_config.yaml --seed 42
 
 validate-lab-smoke: ## Run the sealed Validation Lab on synthetic smoke cases
 	PYTHONHASHSEED=42 $(BIN)/python scripts/run_validation_lab.py smoke \
