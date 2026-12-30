@@ -28,7 +28,6 @@ import numpy as np
 import yaml
 
 from massive.core.schemas import PhysicsParams as PhysicsParamsSchema
-from massive.core.schemas import scalar_value
 
 # Opinion-domain bounds used to clip every opinion-range quantity on output.
 OPINION_MIN: float = -1.0
