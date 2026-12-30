@@ -224,7 +224,7 @@ el error de dirección en el caso Brexit (54.5 % → 53.2 % Leave; 10/10 semilla
 
 | Señal | Estado |
 |---|---|
-| Suite de tests | **1082 tests recolectados** — `pytest tests/`; checkout limpio: 1067 passed, 13 skipped (pesos CfC ignorados ausentes), 2 xfailed (corrector CfC descalificado) |
+| Suite de tests | **1090 tests recolectados** — `pytest tests/`; checkout limpio: 1075 passed, 13 skipped (pesos CfC ignorados ausentes), 2 xfailed (corrector CfC descalificado) |
 | Cobertura | 68 % branch (alcance: motores + servicios + backend) — `make test-cov` |
 | Calidad estática | ruff + black + mypy (slice gradual) verdes en CI |
 | CI | 12 workflows por PR: lint, tipos, suites core/scientific/api/full, build+lint frontend, salud de Docker compose, sincronía de tipos TS, secret scan, semgrep, benchmark PVU, Validation Lab smoke |
@@ -240,6 +240,7 @@ La suite de calibración y validación sellada separa `calibrate` de `validate`,
 
 La auditoría de validación real corrigió tres defectos de pipeline sin cambiar thresholds ni splits: los miembros del pronóstico comparten el estado latente de día 0 de la calibración, los mecanismos leen la configuración real anidada y la física del candidato calibrado, y los resúmenes de priors publican desviación estándar en vez de varianza. La línea base reproducida y las limitaciones científicas están en [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
+Una segunda fase solo train usa selección walk-forward anidada (`make validate-lab-select`) para comparar objetivos/rondas de calibración, resúmenes de ensemble, mezclas con persistencia e intervalos conformales. El protocolo seleccionado se commitea y sella antes de evaluar el holdout final una vez; no se ajusta ningún threshold.
 ```bash
 python scripts/run_validation_lab.py smoke \
   --config configs/validation_lab.smoke.yaml \
@@ -282,7 +283,7 @@ MASSIVE/
 ├── datasets/pvu_cases/   # Casos de validación offline (pre-registrados)
 ├── benchmarks/           # Runner PVU-BS + benchmarks científicos
 ├── docs/                 # Sitio MkDocs + suite de production-readiness
-└── tests/                # 1082 tests: unit, integración, contrato, seguridad, validación
+└── tests/                # 1090 tests: unit, integración, contrato, seguridad, validación
 ```
 
 ---

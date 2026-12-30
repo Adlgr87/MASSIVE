@@ -483,15 +483,57 @@ def _evaluate_supported_case(
             raise ValueError("simulation did not preserve the exact day-0 observable")
         trajectories.append(trajectory)
     ensemble = np.vstack(trajectories)
-    model_trajectory = np.average(ensemble, axis=0, weights=weights)
+    validation_config = config.get("validation", {})
+    if not isinstance(validation_config, Mapping):
+        raise ValueError("config.validation must be a mapping")
+    ensemble_strategy = (
+        str(validation_config.get("ensemble_strategy", "posterior_mean")).strip().lower()
+    )
+    if ensemble_strategy not in {"posterior_mean", "posterior_median"}:
+        raise ValueError(
+            "validation.ensemble_strategy must be 'posterior_mean' or 'posterior_median'"
+        )
+    persistence_blend = float(validation_config.get("persistence_blend", 1.0))
+    if not math.isfinite(persistence_blend) or not 0.0 <= persistence_blend <= 1.0:
+        raise ValueError("validation.persistence_blend must lie in [0, 1]")
+    if persistence_blend < 1.0:
+        ensemble[:, split_index:] = (
+            persistence_blend * ensemble[:, split_index:] + (1.0 - persistence_blend) * origin
+        )
+    if ensemble_strategy == "posterior_median":
+        model_trajectory = np.asarray(
+            [
+                _weighted_quantile(ensemble[:, step], weights, 0.5)
+                for step in range(ensemble.shape[1])
+            ],
+            dtype=np.float64,
+        )
+    else:
+        model_trajectory = np.average(ensemble, axis=0, weights=weights)
     target_indices = split_index + np.asarray(horizons, dtype=int) - 1
     alpha = (1.0 - interval_confidence) / 2.0
-    lower_full = np.asarray(
-        [_weighted_quantile(ensemble[:, step], weights, alpha) for step in target_indices]
-    )
-    upper_full = np.asarray(
-        [_weighted_quantile(ensemble[:, step], weights, 1.0 - alpha) for step in target_indices]
-    )
+    interval_calibration = validation_config.get("interval_calibration", {})
+    if not isinstance(interval_calibration, Mapping):
+        raise ValueError("validation.interval_calibration must be a mapping")
+    interval_method = str(interval_calibration.get("method", "raw")).strip().lower()
+    if interval_method == "conformal":
+        lower_offset = float(interval_calibration["lower_offset"])
+        upper_offset = float(interval_calibration["upper_offset"])
+        if not math.isfinite(lower_offset) or not math.isfinite(upper_offset):
+            raise ValueError("conformal interval offsets must be finite")
+        if lower_offset > upper_offset:
+            raise ValueError("conformal lower_offset must not exceed upper_offset")
+        lower_full = model_trajectory[target_indices] + lower_offset
+        upper_full = model_trajectory[target_indices] + upper_offset
+    elif interval_method == "raw":
+        lower_full = np.asarray(
+            [_weighted_quantile(ensemble[:, step], weights, alpha) for step in target_indices]
+        )
+        upper_full = np.asarray(
+            [_weighted_quantile(ensemble[:, step], weights, 1.0 - alpha) for step in target_indices]
+        )
+    else:
+        raise ValueError("validation.interval_calibration.method must be 'raw' or 'conformal'")
 
     baselines = baseline_predictions(train_values, max_horizon, config)
     # Holdout values are first read only after every prediction and interval
@@ -592,6 +634,14 @@ def _evaluate_supported_case(
         "ensemble_trajectories": ensemble.tolist(),
         "ensemble_weights": [float(value) for value in weights],
         "baseline_predictions": {name: values.tolist() for name, values in baselines.items()},
+        "ensemble_strategy": ensemble_strategy,
+        "ensemble_sampling": str(validation_config.get("ensemble_sampling", "systematic")),
+        "persistence_blend": persistence_blend,
+        "interval_calibration": {
+            "method": interval_method,
+            "lower_offset": float(interval_calibration.get("lower_offset", 0.0)),
+            "upper_offset": float(interval_calibration.get("upper_offset", 0.0)),
+        },
         "day0_initialized": True,
         "leakage_detected": False,
         "_interval_samples": horizon_samples,
@@ -684,6 +734,11 @@ def evaluate_temporal_holdout(
             if raw_ensemble_size is not None
             else None
         )
+        ensemble_sampling = str(validation.get("ensemble_sampling", "systematic")).strip().lower()
+        if ensemble_sampling not in {"systematic", "weighted"}:
+            raise ValueError("validation.ensemble_sampling must be 'systematic' or 'weighted'")
+        if ensemble_sampling == "weighted":
+            ensemble_size = None
         particles, weights = _candidate_particles(candidate, ensemble_size, seed)
     except (KeyError, TypeError, ValueError) as exc:
         for case in supported:

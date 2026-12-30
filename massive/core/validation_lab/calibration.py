@@ -313,6 +313,13 @@ def _distance_weights(calibration: Mapping[str, Any]) -> tuple[float, float]:
     return trajectory / total, final_std / total
 
 
+def _distance_metric(calibration: Mapping[str, Any]) -> str:
+    metric = str(_setting(calibration, "distance_metric", "rmse")).strip().lower()
+    if metric not in {"rmse", "mae"}:
+        raise ValueError("calibration.distance_metric must be 'rmse' or 'mae'")
+    return metric
+
+
 @dataclass(frozen=True)
 class _CaseContext:
     case_id: str
@@ -384,6 +391,7 @@ def _distance_components(
     final_opinions: np.ndarray,
     context: _CaseContext,
     weights: tuple[float, float],
+    metric: str,
 ) -> dict[str, float]:
     simulated = np.asarray(simulated_trajectory, dtype=np.float64)
     if simulated.shape != context.observed.shape:
@@ -394,13 +402,16 @@ def _distance_components(
     rmse = float(np.sqrt(np.mean((simulated - context.observed) ** 2)))
     mae = float(np.mean(np.abs(simulated - context.observed)))
     normalized_rmse = rmse / context.trajectory_scale
+    normalized_mae = mae / context.trajectory_scale
     simulated_final_std = float(np.std(final_opinions))
     final_std_error = abs(simulated_final_std - float(context.observed[-1]))
     trajectory_weight, final_std_weight = weights
-    distance = trajectory_weight * normalized_rmse + final_std_weight * final_std_error
+    normalized_trajectory = normalized_rmse if metric == "rmse" else normalized_mae
+    distance = trajectory_weight * normalized_trajectory + final_std_weight * final_std_error
     return {
         "trajectory_mae": mae,
         "trajectory_rmse": rmse,
+        "normalized_trajectory_mae": normalized_mae,
         "normalized_trajectory_rmse": normalized_rmse,
         "final_std_error": final_std_error,
         "distance": float(distance),
@@ -412,12 +423,14 @@ def _evaluate_particles(
     contexts: Sequence[_CaseContext],
     n_agents: int,
     weights: tuple[float, float],
+    metric: str,
 ) -> tuple[np.ndarray, dict[str, dict[str, np.ndarray]]]:
     distances = np.empty(len(particles), dtype=np.float64)
     metrics: dict[str, dict[str, np.ndarray]] = {
         context.case_id: {
             "trajectory_mae": np.empty(len(particles), dtype=np.float64),
             "trajectory_rmse": np.empty(len(particles), dtype=np.float64),
+            "normalized_trajectory_mae": np.empty(len(particles), dtype=np.float64),
             "normalized_trajectory_rmse": np.empty(len(particles), dtype=np.float64),
             "final_std_error": np.empty(len(particles), dtype=np.float64),
             "distance": np.empty(len(particles), dtype=np.float64),
@@ -428,7 +441,7 @@ def _evaluate_particles(
         case_distances: list[float] = []
         for context in contexts:
             trajectory, final_opinions = _simulate_context(theta, context, n_agents)
-            components = _distance_components(trajectory, final_opinions, context, weights)
+            components = _distance_components(trajectory, final_opinions, context, weights, metric)
             for name, value in components.items():
                 metrics[context.case_id][name][particle_index] = value
             case_distances.append(components["distance"])
@@ -656,6 +669,9 @@ def _training_metrics(
             "trajectory_rmse": _weighted_mean(
                 case_metrics["trajectory_rmse"][accepted_indices], weights
             ),
+            "normalized_trajectory_mae": _weighted_mean(
+                case_metrics["normalized_trajectory_mae"][accepted_indices], weights
+            ),
             "normalized_trajectory_rmse": _weighted_mean(
                 case_metrics["normalized_trajectory_rmse"][accepted_indices], weights
             ),
@@ -825,6 +841,7 @@ def _abc_smc_tier1(
     if kernel_scale <= 0.0:
         raise ValueError("kernel_scale must be positive")
     distance_weights = _distance_weights(calibration)
+    distance_metric = _distance_metric(calibration)
 
     contexts = [
         _build_case_context(case_id, values, n_agents, eta, master_seed)
@@ -860,7 +877,7 @@ def _abc_smc_tier1(
 
     for round_index in range(n_rounds):
         candidate_distances, metrics = _evaluate_particles(
-            particles, contexts, n_agents, distance_weights
+            particles, contexts, n_agents, distance_weights, distance_metric
         )
 
         if round_index == 0:
@@ -980,6 +997,11 @@ def _abc_smc_tier1(
             "training_distance": _weighted_mean(previous_distances, posterior_weights),
             "in_domain_mae": in_domain_mae,
             "kernel_bandwidths": previous_bandwidths.tolist(),
+            "distance_metric": distance_metric,
+            "distance_weights": {
+                "trajectory": float(distance_weights[0]),
+                "final_std": float(distance_weights[1]),
+            },
         }
     )
     return candidate

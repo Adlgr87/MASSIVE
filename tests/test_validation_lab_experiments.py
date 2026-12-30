@@ -145,6 +145,29 @@ def test_missing_evidence_blocks_provenance(tmp_path: Path) -> None:
     assert any("placeholder evidence" in error for error in result["errors"])
 
 
+def test_malformed_source_id_blocks_provenance(tmp_path: Path) -> None:
+    payload = json.loads(PROVENANCE.read_text(encoding="utf-8"))
+    first_id = next(iter(payload["experiments"]))
+    payload["experiments"][first_id]["source_id"] = []
+    path = tmp_path / "provenance.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    result = evaluate_experiment_provenance(path, registry_path=REGISTRY)
+
+    assert result["status"] == "BLOCKED"
+    assert any("references unknown source []" in error for error in result["errors"])
+
+
+def test_empty_registry_blocks_provenance(tmp_path: Path) -> None:
+    registry = tmp_path / "experiments.csv"
+    registry.write_text(",".join(REQUIRED_FIELDS) + "\n", encoding="utf-8")
+
+    result = evaluate_experiment_provenance(PROVENANCE, registry_path=registry)
+
+    assert result["status"] == "BLOCKED"
+    assert "registry has no experiment rows" in result["errors"]
+
+
 def test_validation_configs_declare_provenance() -> None:
     for name in ("validation_lab.yaml", "validation_lab.smoke.yaml"):
         config = yaml.safe_load((ROOT / "configs" / name).read_text(encoding="utf-8"))

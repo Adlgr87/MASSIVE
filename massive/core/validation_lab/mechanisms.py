@@ -1905,7 +1905,7 @@ def evaluate_experiment_provenance(
             errors.append(f"experiment {experiment_id!r} is missing: {', '.join(missing)}")
             continue
         source_id = experiment.get("source_id")
-        if source_id not in sources:
+        if not isinstance(source_id, str) or source_id not in sources:
             errors.append(f"experiment {experiment_id!r} references unknown source {source_id!r}")
         for field in experiment_fields:
             if field in {"source_id", "extracted_values"}:
@@ -1941,6 +1941,9 @@ def evaluate_experiment_provenance(
             base["registry_sha256"] = registry_hash
         except Exception as exc:
             errors.append(f"registry could not be loaded for provenance binding: {exc}")
+        else:
+            if not registry_rows:
+                errors.append("registry has no experiment rows")
 
     if registry_rows:
         by_id: dict[str, dict[str, Any]] = {}
@@ -1967,7 +1970,10 @@ def evaluate_experiment_provenance(
             experiment = experiments.get(experiment_id)
             if not isinstance(experiment, Mapping):
                 continue
-            source = sources.get(experiment.get("source_id"), {})
+            source_id = experiment.get("source_id")
+            if not isinstance(source_id, str):
+                continue
+            source = sources.get(source_id, {})
             if not isinstance(source, Mapping):
                 continue
             if str(row.get("license", "")).strip() != str(source.get("license", "")).strip():
