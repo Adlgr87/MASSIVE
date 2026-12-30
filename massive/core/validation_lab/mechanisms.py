@@ -34,8 +34,11 @@ from scipy.stats import t as student_t
 from massive.core.physics_calibration import (
     PARAM_NAMES,
     PHYSICS_RANGES,
-    p_to_opinions,
     simulate_opinion_dynamics,
+)
+from massive.core.validation_lab.forecasting import (
+    case_initial_opinions,
+    case_simulation_seed,
 )
 
 _EXPERIMENT_FIELDS = (
@@ -107,6 +110,11 @@ def _optional_float(value: Any, name: str) -> float | None:
 def _section(config: Mapping[str, Any], name: str) -> Mapping[str, Any]:
     if not isinstance(config, Mapping):
         raise ValueError("config must be a mapping")
+    mechanisms = config.get("mechanisms")
+    if isinstance(mechanisms, Mapping):
+        nested = mechanisms.get(name)
+        if isinstance(nested, Mapping):
+            return nested
     nested = config.get(name)
     return nested if isinstance(nested, Mapping) else config
 
@@ -293,17 +301,15 @@ def morris_sensitivity(
 
     contexts: list[dict[str, Any]] = []
     for case_id, observed in cases:
-        initial_seed = _derive_seed(master_seed, "morris_initial", case_id)
-        simulation_seed = _derive_seed(master_seed, "morris_noise", case_id)
         observed_range = float(np.ptp(observed))
         contexts.append(
             {
                 "case_id": case_id,
                 "observed": observed,
-                "initial_opinions": p_to_opinions(
-                    float(observed[0]), n_agents=n_agents, rng=np.random.default_rng(initial_seed)
+                "initial_opinions": case_initial_opinions(
+                    case_id, float(observed[0]), n_agents=n_agents, seed=master_seed
                 ),
-                "simulation_seed": simulation_seed,
+                "simulation_seed": case_simulation_seed(master_seed, case_id),
                 "trajectory_scale": observed_range if observed_range > 1e-12 else 1.0,
             }
         )
@@ -853,11 +859,17 @@ def _balanced_opinion_clusters(initial: np.ndarray, n_clusters: int) -> np.ndarr
     return labels
 
 
-def lod_equivalence(config: Mapping[str, Any], seed: int) -> dict[str, Any]:
+def lod_equivalence(
+    base_params: Mapping[str, Any] | None,
+    config: Mapping[str, Any],
+    seed: int,
+) -> dict[str, Any]:
     """Compare compact micro ``N`` and aggregated ``M`` opinion dynamics.
 
     Both sides call :func:`simulate_opinion_dynamics`, the same compact engine
-    used by calibration and forecasting. Aggregation is performed only on the
+    used by calibration and forecasting. ``base_params`` must be the candidate
+    parameter mapping so the fidelity gate validates the calibrated model rather
+    than unrelated default physics. Aggregation is performed only on the
     initial opinions: cluster means become the M initial agent opinions, while
     population counts are retained to expand final distributions. Compact
     parameters and random seed are shared. Polarization is the observable on
@@ -913,9 +925,12 @@ def lod_equivalence(config: Mapping[str, Any], seed: int) -> dict[str, Any]:
     )
     if not 0.0 <= initial_polarization <= 1.0:
         raise ValueError("initial_polarization must lie in [0, 1]")
-    sigma = _finite_float(settings.get("sigma", 0.05), "sigma")
-    epsilon = _finite_float(settings.get("epsilon", 0.25), "epsilon")
-    lambda_social = _finite_float(settings.get("lambda_social", 0.5), "lambda_social")
+    physics = _base_parameters(base_params) if base_params is not None else {}
+    sigma = _finite_float(physics.get("sigma", settings.get("sigma", 0.05)), "sigma")
+    epsilon = _finite_float(physics.get("epsilon", settings.get("epsilon", 0.25)), "epsilon")
+    lambda_social = _finite_float(
+        physics.get("lambda_social", settings.get("lambda_social", 0.5)), "lambda_social"
+    )
     eta = _finite_float(settings.get("eta", 0.1), "eta")
     if sigma < 0.0 or epsilon <= 0.0 or not 0.0 <= lambda_social <= 1.0 or eta <= 0.0:
         raise ValueError("require sigma >= 0, epsilon > 0, lambda_social in [0, 1], eta > 0")
@@ -1183,6 +1198,7 @@ def lod_equivalence(config: Mapping[str, Any], seed: int) -> dict[str, Any]:
         steps=steps,
         initial_polarization=initial_polarization,
         physics={"sigma": sigma, "epsilon": epsilon, "lambda_social": lambda_social, "eta": eta},
+        physics_source="candidate" if base_params is not None else "defaults",
         identity_control=identity_control,
         identity_exact=identity_exact,
         day_zero_polarization_exact=day_zero_exact,
