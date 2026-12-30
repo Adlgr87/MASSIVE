@@ -1945,6 +1945,9 @@ def evaluate_experiment_provenance(
     if registry_rows:
         by_id: dict[str, dict[str, Any]] = {}
         for index, row in enumerate(registry_rows, start=1):
+            if not isinstance(row, Mapping):
+                errors.append(f"registry row {index} must be an object")
+                continue
             experiment_id = str(row.get("experiment_id", "")).strip()
             if not experiment_id:
                 errors.append(f"registry row {index} has no experiment_id")
@@ -2252,7 +2255,11 @@ def evaluate_experiment_registry(
     real_g = [float(row["effect_size"]) for row in real]
     real_hedges_g = [float(row["hedges_g"]) for row in real if row["hedges_g"] is not None]
     effect_size_metrics = Counter(row["effect_size_metric"] or "unspecified" for row in real)
-    homogeneous_effects = len(effect_size_metrics) == 1
+    homogeneous_effects = (
+        bool(real)
+        and all(row["effect_size_metric"] for row in real)
+        and len(effect_size_metrics) == 1
+    )
     metrics = {
         "n_experiments": len(valid),
         "n_real_experiments": len(real),
