@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "massive"
 version = "1.0.0"
-description = "MASSIVE simulation toolkit for social simulation"
+description = "Mathematical Architecture for Scalable Social Interactions and Virtual Engine"
 requires-python = ">=3.10"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -22,6 +22,7 @@ dependencies = [
   "pgmpy>=1.1.0",
   "nashpy>=0.0.43",
   "dask>=2024.0.0",
+  "pyarrow>=14.0",
   "torch>=2.2",
 ]
 

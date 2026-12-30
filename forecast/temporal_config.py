@@ -32,8 +32,8 @@ class TemporalConfig(BaseModel):
         "cultural_shift": {"step_duration_days": 60, "time_horizon_days": 720},
     }
 
-    step_duration_days: int = Field(7, ge=1)
-    time_horizon_days: int = Field(90, ge=1)
+    step_duration_days: int = Field(default=7, ge=1)
+    time_horizon_days: int = Field(default=90, ge=1)
     event_type: EventType = "labor_conflict"
     calendar_start: date | None = None
     notes: str = ""

@@ -239,6 +239,7 @@ class InterpreterLayer:
         self.model = model or defaults.get("model", "llama3")
 
         # Construir cliente OpenAI-compatible
+        self._client: Any
         try:
             from openai import OpenAI
 
@@ -280,6 +281,7 @@ class InterpreterLayer:
 
     def _build_lc_chains(self) -> None:
         """Construye y cachea las cadenas LangChain."""
+        llm: Any
         try:
             if self.provider == "groq":
                 from langchain_groq import ChatGroq
@@ -366,7 +368,10 @@ class InterpreterLayer:
             temperature=temperature,
             max_tokens=1200,
         )
-        content = resp.choices[0].message.content.strip()
+        raw_content = resp.choices[0].message.content
+        if raw_content is None:
+            raise RuntimeError("LLM returned empty content")
+        content = raw_content.strip()
         if as_json:
             if content.startswith("```"):
                 content = content.split("```")[1]

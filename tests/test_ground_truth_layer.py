@@ -21,6 +21,8 @@ import json
 
 import pandas as pd
 
+import ground_truth._seals as seals
+
 try:
     import pyarrow.parquet as pq
 
@@ -36,7 +38,6 @@ from ground_truth import (
     MICRODATA_PATH,
     NETWORK_PATH,
     PROVENANCE_PATH,
-    SPLITS_PATH,
     SPLITS_SEED,
     HistoricalTestSealedError,
     derive_unlock_key,
@@ -70,7 +71,7 @@ def network_metrics() -> dict:
 @pytest.fixture(scope="module")
 def splits() -> dict:
     """Load the sealed splits definition."""
-    with open(SPLITS_PATH, encoding="utf-8") as f:
+    with open(seals.SPLITS_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -394,7 +395,7 @@ class TestSealedSplits:
     """Verify split determinism and sealing."""
 
     def test_splits_file_exists(self):
-        assert SPLITS_PATH.exists()
+        assert seals.SPLITS_PATH.exists()
 
     def test_splits_version(self, splits: dict):
         assert "version" in splits
@@ -634,11 +635,11 @@ class TestModuleAPI:
     def test_seal_splits_idempotent(self):
         """Calling seal_splits twice should produce the same seal."""
         seal_splits()
-        with open(SPLITS_PATH) as f:
+        with open(seals.SPLITS_PATH) as f:
             hash1 = json.load(f)["seal"]["seal_hash"]
 
         seal_splits()
-        with open(SPLITS_PATH) as f:
+        with open(seals.SPLITS_PATH) as f:
             hash2 = json.load(f)["seal"]["seal_hash"]
 
         assert hash1 == hash2

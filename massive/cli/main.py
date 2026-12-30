@@ -127,7 +127,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="massive",
-        description="MASSIVE — Mathematical Architecture for Scalable Social Interaction & Virtual Engine",
+        description="MASSIVE — Mathematical Architecture for Scalable Social Interactions and Virtual Engine",
     )
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable debug logging")
     sub = parser.add_subparsers(dest="command", required=True)

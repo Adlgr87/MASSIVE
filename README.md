@@ -2,7 +2,7 @@
 
 # MASSIVE
 
-**Mathematical Architecture for Scalable Social Interaction & Virtual Engine**
+**Mathematical Architecture for Scalable Social Interactions and Virtual Engine**
 
 *A hybrid physics + AI platform that simulates opinion formation, polarization and
 intervention outcomes over complex social systems — from 10 agents to 100 million.*
@@ -85,8 +85,8 @@ curl -fsS localhost:80/docs
 The **canonical** Docker path uses `docker-compose.yml` + the multi-stage
 `Dockerfile` (`builder-py` → `builder-fe` → `runtime`). It runs **supervisord**
 as a **non-root user**: `uvicorn` (FastAPI, `:8000`) + **nginx** (`:80`, serving
-the React SPA + proxying `/api/`, `/v1/`, `/docs`, `/health`, `/ready`,
-`/version`, `/metrics`). `setcap` grants nginx the `CAP_NET_BIND_SERVICE`
+the React SPA + proxying `/api/`, `/v1/`, `/docs`, `/openapi.json`,
+`/openapi/v1.json`, `/health`, `/ready`, `/version`, `/metrics`). `setcap` grants nginx the `CAP_NET_BIND_SERVICE`
 capability so it can bind `:80` inside the non-root container; security headers
 (CSP, HSTS, X-Frame-Options `DENY`, `nosniff`) are injected at the edge.
 
@@ -95,6 +95,30 @@ capability so it can bind `:80` inside the non-root container; security headers
 
 > Minimum: Python 3.11, 500 MB RAM. CUDA/torch/LLM keys are all optional —
 > every optional layer has a deterministic fallback.
+
+### Reproducible verification
+
+```bash
+python3 -m pip install uv
+./scripts/verify.sh
+```
+
+This uses `uv` to create/update the isolated `.venv` from `uv.lock`, then runs
+Ruff and Black on tracked Python files, both mypy gates, deterministic G-1
+guardrails (AST/bare-except, TODO triage, TypeScript contract sync, simulator
+smoke), the full pytest suite with JUnit/coverage artifacts and the existing
+30% floor, strict docs, the seeded offline benchmark, and a real Docker smoke
+through nginx on `:80` (`/health`, `/version`, `/docs`, `/openapi.json`,
+`/openapi/v1.json`, and JS/CSS content types). It prints a final gate table and exits non-zero if a
+mandatory gate fails.
+
+The network-dependent `pip-audit` G-1 check remains available in
+`./scripts/verify_harness.py --baseline`. `verify.sh` does not claim to run that
+network-dependent check; use the baseline harness explicitly when it is needed.
+
+Evidence is written under `artifacts/` (ignored by git). On a host without a
+Docker daemon, use `SKIP_DOCKER=1 ./scripts/verify.sh` and record the smoke as
+explicitly skipped; the default invocation does not silently skip it.
 
 ---
 
@@ -246,21 +270,26 @@ with strong priors only. Neural correctors and per-segment/per-edge parameters a
 **forbidden** by protocol — only 169 observations across 12 historical cases exist,
 which is insufficient for retraining neural networks.
 
-### Pipeline components
+### Validation Lab pipeline
 
 | Component | Description | Where |
 |---|---|---|
-| **G0 baselines** | 6 baselines × 12 cases via walk-forward CV | `scripts/run_baselines.py` → `reports/baselines_12cases.json` |
-| **ABC-SMC calibration** | ABC-SMC on 3 aggregate params (σ, ε, λ) | `massive/core/abcsbi.py` |
-| **PVU backtests** | 12-case day-0 backtests through G1–G4 gates | `scripts/run_backtests.py` → `reports/backtest_results.json` |
-| **Convergence certifier** | Deterministic planning certificate | `massive/core/convergence_certifier.py` |
-| **Data provenance** | Hash-verified dataset registry, sealed train/test splits | `massive/core/data_provenance.py`, `ground_truth/` |
+| **Immutable pre-registration** | HMAC-authenticated seal of code/config/data hashes, splits, thresholds, priors, and seeds | `massive/core/validation_lab/preregistration.py` |
+| **Tier-1 ABC-SMC** | Train-only calibration of aggregate σ, ε, λ with strong priors | `massive/core/validation_lab/calibration.py` |
+| **Blind temporal holdout** | Day-0 forecasts, baselines, process metrics, and calibrated intervals | `massive/core/validation_lab/forecasting.py`, `metrics.py` |
+| **Mechanism tests** | LOD equivalence, quantization, sensitivity, assimilation robustness, real-experiment audit | `massive/core/validation_lab/mechanisms.py` |
+| **Transfer and expert review** | Leave-one-country-out transfer plus structured AI-assisted literature-review draft; human expert sign-off required | `transfer.py`, `configs/validation_lab/expert_review.yaml` |
+| **Independent verdict** | Strict PASS/FAIL/BLOCKED report and reproducible artifact manifest | `massive/core/validation_lab/reporting.py` |
+
+Preregistrations and candidate scientific artifacts are HMAC-SHA256 authenticated with an external key at `~/.config/massive/preregistration.key` (override with `MASSIVE_PREREG_KEY_FILE`); no key is stored in the repository.
+
+The real-validation audit found and fixed three pipeline defects without changing thresholds or data splits: forecast members now share the calibration day-0 latent state, mechanism probes read the nested real configuration and calibrated candidate physics, and prior summaries report standard deviation rather than variance. The reproduced baseline and remaining scientific limitations are documented in [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
 ### Calibrated parameters (Tier 1)
 
 ```yaml
 sigma: 0.1001          # diffusion coefficient
-epsilon: 0.2525        # external noise injection
+epsilon: 0.2525        # bounded-confidence threshold
 lambda_social: 0.521   # social coupling strength
 ```
 
@@ -277,26 +306,7 @@ lambda_social: 0.521   # social coupling strength
 
 Any model that does not beat **persistence** (MAE=0.0482) is **not published**.
 
-### PVU backtest results (G3 + G4 gates)
-
-| Case | Wasserstein | 90% CI coverage | G3 | G4 | Status |
-|---|---|---|---|---|---|
-| us_election_2020 | 0.0331 | 0.929 | ✅ | ✅ | **Published** |
-| brazil_election_2022 | 0.0554 | 0.417 | ❌ | ❌ | Fails G4 coverage |
-| brexit_referendum_2016 | 0.0339 | 0.636 | ❌ | ❌ | Fails G4 coverage |
-| chile_estallido_2019 | 0.0796 | 0.267 | ❌ | ❌ | Fails G4 coverage |
-| colombia_paro_2021 | 0.0538 | 0.467 | ❌ | ❌ | Fails G4 coverage |
-| egypt_arab_spring_2011 | 0.0906 | 0.214 | ❌ | ❌ | Fails G4 coverage |
-| france_gilets_jaunes_2018 | 0.0479 | 0.400 | ❌ | ❌ | Fails G4 coverage |
-| germany_pegida_2014 | 0.0866 | 0.200 | ❌ | ❌ | Fails G4 coverage |
-| hong_kong_protests_2019 | 0.1236 | 0.200 | ❌ | ❌ | Fails G4 coverage |
-| iran_mahsa_amini_2022 | 0.0721 | 0.214 | ❌ | ❌ | Fails G4 coverage |
-| myanmar_coup_cdm_2021 | 0.0522 | 0.200 | ❌ | ❌ | Fails G4 coverage |
-| south_korea_candlelight_2016 | 0.0513 | 0.357 | ❌ | ❌ | Fails G4 coverage |
-
-**1/12 cases pass all PVU gates (G3+G4)** at Tier 1 — US 2020 is the only case
-clearing all thresholds. This is expected: with 170 observations there is nothing
-to retrain, so only aggregate parameters with strong priors are calibrated.
+The legacy backtest table was removed from this README because it used future-derived forcing and did not execute the declared observation operators. The Validation Lab replaces that path with sealed, leakage-checked evaluation. Current real-corpus results are expected to include `FAIL` and `BLOCKED` gates until more independent data, real experiments, and expert review are available.
 
 ### CfC neural corrector — disqualified
 
@@ -308,26 +318,35 @@ validation and **disqualified**:
 - **CfC is 8.2× worse** than persistence — fails the *"Any motor that does not beat
   persistence is not published"* arena rule.
 
-**Arena rule**: *"quien calibra no valida"* (ABC calibrator ≠ backtest validator).
-Calibration (W3-T02) and validation (PVU) are separate roles with sealed splits.
+**Arena rule**: *"quien calibra no valida"*. The Validation Lab enforces this with separate
+`calibrate` and `validate` commands and a candidate bound to the pre-registration hash.
 
 ### Run the pipeline
 
 ```bash
-# Validate dataset integrity (12/12 cases pass)
-python scripts/validate_dataset.py              # exit 0
+# Synthetic end-to-end smoke (no scientific claims)
+python scripts/run_validation_lab.py smoke \
+  --config configs/validation_lab.smoke.yaml \
+  --out reports/validation_lab/smoke
 
-# G0: run all baselines
-python scripts/run_baselines.py
+# Real corpus: seal, calibrate on training data only, then validate independently
+python scripts/run_validation_lab.py seal \
+  --config configs/validation_lab.yaml \
+  --out reports/validation_lab/run/preregistration.yaml
+python scripts/run_validation_lab.py calibrate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --out reports/validation_lab/run/calibration_candidate.json
+python scripts/run_validation_lab.py validate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --candidate reports/validation_lab/run/calibration_candidate.json \
+  --out reports/validation_lab/run/artifacts
 
-# G4: run backtests with calibrated params
-python scripts/run_backtests.py
-
-# Validate CfC disqualification
+# Dataset and CfC diagnostics
+python scripts/validate_dataset.py
 python scripts/validate_cfc_walkforward.py
 ```
 
-Full methodology and gate thresholds: [`CALIBRATION_REPORT.md`](CALIBRATION_REPORT.md).
+Full methodology: [`docs/validation/VALIDATION_LAB.md`](docs/validation/VALIDATION_LAB.md).
 
 ---
 
@@ -337,10 +356,10 @@ Full methodology and gate thresholds: [`CALIBRATION_REPORT.md`](CALIBRATION_REPO
 
 | Signal | Status |
 |---|---|
-| Test suite | **883 tests** — `pytest tests/` (calibration, backtesting, ground-truth, physics)  |
+| Test suite | **1082 tests collected** — `pytest tests/`; clean checkout: 1067 passed, 13 skipped (missing git-ignored CfC weights), 2 xfailed (disqualified CfC corrector) |
 | Coverage | 71 % branch (scope: engines + services + backend) — `make test-cov` |
 | Static quality | ruff + black + mypy (gradual slice) green in CI |
-| CI | 11 CI workflows per PR: lint, types, core/scientific/api/full suites, frontend build+lint, Docker compose health, TS-type sync, secret scan, PVU benchmark |
+| CI | 12 CI workflows per PR: lint, types, core/scientific/api/full suites, frontend build+lint, Docker compose health, TS-type sync, secret scan, PVU benchmark, Validation Lab smoke |
 | Security | fail-closed auth, rate & body limits (`MASSIVE_MAX_BODY_MB`, streaming upload guard), constant-time compares, `n_agents` cap (prevents 8 TB OOM), `max_intentos` clamp (prevents LLM DoS), CSP/HSTS/X-Frame-Options at nginx edge, no secrets in tree |
 | Observability | `/metrics` Prometheus (counters + histograms + SLO gauges), W3C TraceContext `traceparent`, `X-Request-ID`, structured access logs, degraded-mode readiness |
 | Backup | `scripts/backup_factbook.sh`, `scripts/backup_models.sh`, `scripts/backup_simulations.sh`, `scripts/verify_backup.sh` |
@@ -382,7 +401,7 @@ MASSIVE/
 ├── scripts/              # Backup automation, security audit, TS type generator, calibration pipeline
 ├── docs/                 # MkDocs site + production-readiness suite
 ├── monitoring/           # Prometheus alert rules + Grafana dashboard spec
-└── tests/                # 883 tests: unit, integration, contract, security, calibration, backtesting, ground-truth
+└── tests/                # 1082 tests: unit, integration, contract, security, calibration, backtesting, ground-truth
 ```
 
 ---
@@ -431,6 +450,6 @@ Apache License 2.0 — see [`LICENSE`](LICENSE).
 
 <div align="center">
 
-*MASSIVE — Mathematical Architecture for Scalable Social Interaction & Virtual Engine.*
+*MASSIVE — Mathematical Architecture for Scalable Social Interactions and Virtual Engine.*
 
 </div>

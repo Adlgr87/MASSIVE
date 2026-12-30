@@ -1,0 +1,38 @@
+{
+  "case_id": "synthetic_gamma",
+  "title": "Synthetic stress case synthetic_gamma",
+  "country": "SYN-C",
+  "cultural_profile": "mixed",
+  "scenario_type": "synthetic_stress",
+  "description": "Synthetic data for pipeline smoke, stress and parameter-recovery tests only; not real-world evidence.",
+  "sources": [
+    "Generated locally by MASSIVE validation-lab smoke fixture"
+  ],
+  "is_synthetic": true,
+  "data_type": "synthetic",
+  "data_confidence": "not_applicable",
+  "data_notes": "Never use for calibration claims or real PVU validation.",
+  "network_type": "watts_strogatz",
+  "n_timesteps": 20,
+  "n_observations": 20,
+  "pvu_level_target": "synthetic_smoke_only",
+  "cluster_id": "synthetic_stress",
+  "target_variable": "polarization_index",
+  "target_units": "index",
+  "observation_operator": "std(opinion) / 1.0",
+  "observation_operator_description": "Standard deviation of bipolar opinions; synthetic known-parameter fixture.",
+  "source_license": "Apache-2.0",
+  "question_wording": "Synthetic observable; no human survey question.",
+  "sampling_error": 0.0,
+  "n_sample": 48,
+  "generating_params": {
+    "sigma": 0.06,
+    "epsilon": 0.23,
+    "lambda_social": 0.35,
+    "eta": 0.1,
+    "p0": 0.22,
+    "seed": 42,
+    "initial_seed": 15314038479198352772,
+    "simulation_seed": 4351717386946186275
+  }
+}
