@@ -1,0 +1,73 @@
+schema_version: 1
+review_id: validation-lab-expert-review
+status: draft
+domain: opinion dynamics and social simulation
+reviewers: []
+inter_rater_agreement: null
+adjudication_complete: false
+phenomena:
+  - id: spiral_of_silence
+    description: Preference under social pressure and hiding true opinions
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+  - id: institutional_distrust
+    description: Institutional distrust modulates authority and media weight
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+  - id: influencer_vs_peer
+    description: High-degree influencer influence versus peer influence
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+  - id: economic_interest
+    description: Opinions follow direct economic interest rather than friends
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+  - id: identity_anchor
+    description: Opinion as tribal signal resistant to evidence
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+  - id: strategic_voting
+    description: Strategic abstention and reaction to published predictions
+    expected_classification: null
+    reviews:
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+      - reviewer: null
+        classification: unreviewed
+        evidence: []
+classification_values:
+  - captured
+  - capturable_with_existing_parameter
+  - requires_new_module
+backlog: []

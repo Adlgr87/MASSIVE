@@ -8,7 +8,7 @@ BIN := $(VENV)/bin
 .PHONY: help install test test-cov lint format typecheck api api-legacy \
         verify verify-baseline cli-verify frontend-install frontend-dev \
         frontend-build benchmark benchmark-all baselines backtests \
-        validate-cfc clean
+        validate-lab-smoke validate-lab-full validate-cfc clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -66,6 +66,21 @@ backtests: ## Run G4 blind backtests (day-0 conditions)
 
 validate-cfc: ## Walk-forward validation of CfC corrector (audit)
 	PYTHONHASHSEED=42 $(BIN)/python scripts/validate_cfc_walkforward.py
+
+validate-lab-smoke: ## Run the sealed Validation Lab on synthetic smoke cases
+	PYTHONHASHSEED=42 $(BIN)/python scripts/run_validation_lab.py smoke \
+		--config configs/validation_lab.smoke.yaml --out reports/validation_lab/smoke
+
+validate-lab-full: ## Seal, calibrate, and independently validate the real corpus
+	PYTHONHASHSEED=42 $(BIN)/python scripts/run_validation_lab.py seal \
+		--config configs/validation_lab.yaml --out reports/validation_lab/run/preregistration.yaml
+	PYTHONHASHSEED=42 $(BIN)/python scripts/run_validation_lab.py calibrate \
+		--prereg reports/validation_lab/run/preregistration.yaml \
+		--out reports/validation_lab/run/calibration_candidate.json
+	PYTHONHASHSEED=42 $(BIN)/python scripts/run_validation_lab.py validate \
+		--prereg reports/validation_lab/run/preregistration.yaml \
+		--candidate reports/validation_lab/run/calibration_candidate.json \
+		--out reports/validation_lab/run/artifacts
 
 benchmark: ## PVU-MASSIVE offline validation benchmark
 	PYTHONHASHSEED=42 $(BIN)/python -m benchmarks.runner \

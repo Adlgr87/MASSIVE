@@ -1,0 +1,86 @@
+# MASSIVE Validation Lab
+
+## Purpose
+
+The Validation Lab is an executable environment for calibrating MASSIVE and independently validating it against real-world evidence. It implements the T1-T7 workflow as sealed, reproducible commands and reports `PASS`, `FAIL`, or `BLOCKED` for every gate.
+
+Canonical project identity: **Mathematical Architecture for Scalable Social Interactions and Virtual Engine**.
+
+## Non-negotiable rules
+
+- The calibrator writes a candidate parameter artifact; it never writes the validation verdict.
+- The pre-registration is immutable, authenticated with HMAC-SHA256, and binds code, configuration, dataset hashes, splits, thresholds, priors, and seeds. The key lives outside the repository at `~/.config/massive/preregistration.key` by default; set `MASSIVE_PREREG_KEY_FILE` to override it.
+- Blind forecasts start from day-0 conditions and never assimilate holdout observations.
+- Cases are pooled only when `target_variable`, `target_units`, and `observation_operator` match.
+- The validator authenticates the candidate's role, method, success flag, training case IDs, code binding, preregistration hash, and complete scientific payload with HMAC-SHA256.
+- Synthetic data are used only for smoke, stress, and parameter-recovery tests.
+- Missing real experiments, distributional observations, GPU measurements, or expert review are `BLOCKED`, never fabricated.
+- Every artifact records commit, seeds, package versions, input hashes, and output hashes.
+
+## Quick start
+
+```bash
+# Synthetic end-to-end smoke (safe for CI)
+python scripts/run_validation_lab.py smoke \
+  --config configs/validation_lab.smoke.yaml \
+  --out reports/validation_lab/smoke
+
+# Real-corpus protocol
+python scripts/run_validation_lab.py seal \
+  --config configs/validation_lab.yaml \
+  --out reports/validation_lab/run/preregistration.yaml
+
+python scripts/run_validation_lab.py calibrate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --out reports/validation_lab/run/calibration_candidate.json
+
+python scripts/run_validation_lab.py validate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --candidate reports/validation_lab/run/calibration_candidate.json \
+  --out reports/validation_lab/run/artifacts
+```
+
+Exit codes: `0` pass, `1` scientific gate failure, `2` blocked or invalid input. The `smoke` command returns zero when execution and artifact production succeed, regardless of the scientific status of synthetic data.
+
+## Test map
+
+| Test | Implementation | Gate |
+|---|---|---|
+| T1 preregistered temporal holdout | `preregistration.py`, `data.py`, `forecasting.py` | G1, G2 |
+| T2 baselines and persistence | `forecasting.py`, existing `benchmarks.baselines` | G3 |
+| T3 process and subgroup metrics | `metrics.py` | G3 |
+| T4 real persuasion experiments | `mechanisms.evaluate_experiment_registry` | T4 |
+| T5 micro versus aggregated LOD | `mechanisms.lod_equivalence` | T5 |
+| T6 ABC-SMC, synthetic recovery, sensitivity, intervals, assimilation | `calibration.py`, `mechanisms.py`, `metrics.py` | G4, T6 |
+| T7 transfer and expert review | `transfer.py`, expert-review YAML | T7 |
+
+## Current real-corpus limits
+
+The repository has 12 historical cases and 169 observations, all marked `empirical_estimated`. Every case has only 11-15 scalar observations, so the corpus remains Tier 1 and no case meets the 30-observation calibration-ready threshold.
+
+The cases declare five target families. The compact simulator currently implements only `std(opinion)`; six `polarization_index` cases are compatible. Vote share, participation, protest support, and consensus cascade observables are reported as unsupported rather than silently compared.
+
+The experiment registry template is intentionally empty. T4 remains `BLOCKED` until at least 10 real experiments include a non-placeholder source and license, a DOI or HTTP(S) locator, a finite effect size, and a positive sample size. The expert-review template is also intentionally draft; T7 remains `BLOCKED` until every required phenomenon has a preregistered `expected_classification` and at least two distinct rostered reviews with non-placeholder evidence. Agreement is the fraction of reviews matching that expected classification, averaged only over required phenomena; it must be at least 0.6. The supplied agreement scalar is checked against the computed value, not trusted on its own.
+
+These are scientific limitations, not pipeline failures.
+
+## Artifacts
+
+Each validation run writes:
+
+- `preregistration.yaml` and `preregistration.yaml.sha256`
+- `calibration_candidate.json`
+- `report.json`
+- `report.md`
+- `metrics.csv`
+- `manifest.json`
+
+Runtime reports are ignored by Git and should be published as CI artifacts or attached to a validation report.
+
+## Reproducibility
+
+Use the same Python environment, commit, configuration, dataset, and seed. The smoke profile is deterministic. The full profile may report `FAIL` or `BLOCKED`; that is an expected scientific outcome and must not be hidden by changing thresholds after the run.
+
+## CI
+
+`.github/workflows/validation-lab.yml` runs unit tests and synthetic smoke on pull requests. Nightly and manual runs execute the full real-corpus profile, upload artifacts, and compare against the previous successful report when available. Scientific `FAIL` remains observational; `BLOCKED` gates, invalid artifacts, or comparison errors fail CI.

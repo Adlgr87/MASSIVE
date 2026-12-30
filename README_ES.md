@@ -2,7 +2,7 @@
 
 # MASSIVE
 
-**Mathematical Architecture for Scalable Social Interaction & Virtual Engine**
+**Mathematical Architecture for Scalable Social Interactions and Virtual Engine**
 
 *Plataforma híbrida física + IA que simula formación de opinión, polarización y
 resultados de intervenciones sobre sistemas sociales complejos — de 10 agentes a 100 millones.*
@@ -27,7 +27,7 @@ MASSIVE es **híbrido por diseño** en cada capa:
 |---|---|---|
 | 🌍 **Escala poblacional por compresión LOD** | Agentes con features idénticas colapsan en *super-agentes*: **100 millones de agentes en ~8 GB de RAM** — memoria casi constante con actualizaciones dispersas event-driven y cuantización uint8. | `massive_engine.py` |
 | 🤖 **LLM como *traductor matemático*, no chatbot** | Lenguaje natural → configuración validada bajo un **contrato versionado legible por máquina** (v1.1.0): la clasificación del intent enruta al motor correcto, las peticiones ambiguas devuelven `422 + requested_fields`, y todo corre **determinísticamente sin ninguna API key**. | `services/llm_orchestrator.py`, `configs/llm_contract/` |
-| 🧠 **Corrección residual con redes líquidas** | Una red Closed-form Continuous-time (CfC) aprende el *sesgo sistemático* del motor físico y lo corrige — **50 % de reducción del error de dirección** en el caso del Brexit (10/10 semillas mejoraron). | `cfc_engine.py`, `models/cfc_calibrated/` |
+| 🧠 **Corrección residual con redes líquidas** | Una red Closed-form Continuous-time (CfC) aprendió el sesgo sistemático del motor físico. La validación walk-forward la **descalificó** (R² = −18,7; 8,2× peor que persistencia): el modelo se carga pero queda suprimido por un gate de calidad. La ruta de fuga de etiquetas que produjo una mejora espuria de ~50 % fue eliminada. Ver `scripts/validate_cfc_walkforward.py` y `models/cfc_calibrated/validation.json`. | `cfc_engine.py`, `cfc_router.py`, `models/cfc_calibrated/` |
 | 📡 **Asimilación de datos para dinámicas de opinión** | Un Ensemble Kalman Filter disperso fusiona observaciones reales con el estado en ejecución, como la predicción numérica del clima. | `massive_core/data_assimilation/` |
 | ⚗️ **Capa científica opt-in** | Steppers adaptativos, análisis de estabilidad y bifurcación, PINNs, inferencia de redes y mecánica estadística — tras flags explícitos que nunca alteran la dinámica por defecto. | `massive_core/` |
 | 🧬 **Diseño inverso de intervenciones** | Pregunta *"¿qué campaña alcanza este consenso?"* — el arquitecto social busca el espacio de intervenciones hacia atrás desde el objetivo. | `social_architect.py` |
@@ -224,13 +224,38 @@ el error de dirección en el caso Brexit (54.5 % → 53.2 % Leave; 10/10 semilla
 
 | Señal | Estado |
 |---|---|
-| Suite de tests | **530 tests, ~38 s**, sin exclusiones — `make test` / `pytest tests/` |
+| Suite de tests | **1076 tests recolectados** — `pytest tests/`; checkout limpio: 1061 passed, 13 skipped (pesos CfC ignorados ausentes), 2 xfailed (corrector CfC descalificado) |
 | Cobertura | 68 % branch (alcance: motores + servicios + backend) — `make test-cov` |
 | Calidad estática | ruff + black + mypy (slice gradual) verdes en CI |
-| CI | 16 checks por PR: lint, tipos, suites core/scientific/api/full, build+lint frontend, salud de Docker compose, sincronía de tipos TS, secret scan, semgrep, benchmark PVU |
+| CI | 12 workflows por PR: lint, tipos, suites core/scientific/api/full, build+lint frontend, salud de Docker compose, sincronía de tipos TS, secret scan, semgrep, benchmark PVU, Validation Lab smoke |
 | Seguridad | auth fail-closed, rate & body limits, comparaciones constant-time, sin secretos en el árbol (un token histórico documentado + rotación pendiente, ver `security/threat-model.md`) |
 | Observabilidad | `/metrics` Prometheus, `X-Request-ID`, access logs estructurados, readiness con modo degradado |
 | Runbooks | dev local · operaciones · incidentes — `docs/runbooks/` |
+
+---
+
+## 🧪 Validation Lab
+
+La suite de calibración y validación sellada separa `calibrate` de `validate`, usa holdouts temporales desde día 0, ejecuta métricas de proceso e incertidumbre, comparaciones con persistencia, equivalencia LOD, sensibilidad, asimilación opcional, transferencia entre países y revisión experta. Reporta `PASS`, `FAIL` o `BLOCKED` sin inventar evidencia. Los pre-registros y los artefactos científicos candidatos se autentican con HMAC-SHA256 y una clave externa en `~/.config/massive/preregistration.key` (o `MASSIVE_PREREG_KEY_FILE`).
+
+```bash
+python scripts/run_validation_lab.py smoke \
+  --config configs/validation_lab.smoke.yaml \
+  --out reports/validation_lab/smoke
+
+python scripts/run_validation_lab.py seal \
+  --config configs/validation_lab.yaml \
+  --out reports/validation_lab/run/preregistration.yaml
+python scripts/run_validation_lab.py calibrate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --out reports/validation_lab/run/calibration_candidate.json
+python scripts/run_validation_lab.py validate \
+  --prereg reports/validation_lab/run/preregistration.yaml \
+  --candidate reports/validation_lab/run/calibration_candidate.json \
+  --out reports/validation_lab/run/artifacts
+```
+
+Documentación: [`docs/validation/VALIDATION_LAB_ES.md`](docs/validation/VALIDATION_LAB_ES.md).
 
 ---
 
@@ -255,7 +280,7 @@ MASSIVE/
 ├── datasets/pvu_cases/   # Casos de validación offline (pre-registrados)
 ├── benchmarks/           # Runner PVU-BS + benchmarks científicos
 ├── docs/                 # Sitio MkDocs + suite de production-readiness
-└── tests/                # 530 tests: unit, integración, contrato, seguridad, reproducibilidad
+└── tests/                # 1076 tests: unit, integración, contrato, seguridad, validación
 ```
 
 ---

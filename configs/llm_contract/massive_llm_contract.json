@@ -1,6 +1,6 @@
 {
   "name": "MASSIVE",
-  "purpose": "Mathematical Architecture for Scalable Social Interaction and Virtual Engine — un framework de simulación multi-agente y multi-escala para dinámicas sociales, con integración de Factbook, pronóstico temporal y búsqueda inversa de intervenciones.",
+  "purpose": "Mathematical Architecture for Scalable Social Interactions and Virtual Engine",
   "version": "1.1.0",
   "core_apis": [
     {

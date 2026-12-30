@@ -14,6 +14,8 @@ __pycache__/
 reports/validation/run_*/
 reports/validation/ci/
 reports/validation/local/
+reports/validation/prereg/
+reports/validation_lab/
 reports/benchmarks/baseline_v*/
 
 # Runtime artifacts (no commit)
