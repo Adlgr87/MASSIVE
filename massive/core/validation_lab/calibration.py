@@ -28,7 +28,10 @@ from massive.core.physics_calibration import (
     PhysicsParams,
     simulate_opinion_dynamics,
 )
-from massive.core.validation_lab.forecasting import initial_opinions_from_p
+from massive.core.validation_lab.forecasting import (
+    case_initial_opinions,
+    case_simulation_seed,
+)
 from massive.core.validation_lab.metrics import effective_sample_size
 
 _METHOD = "tier1_abc_smc"
@@ -327,9 +330,7 @@ def _build_case_context(
     eta: float,
     seed: int,
 ) -> _CaseContext:
-    initial_seed = _derive_seed(seed, "initial_opinions", case_id)
-    simulation_seed = _derive_seed(seed, "simulation_noise", case_id)
-    initial = initial_opinions_from_p(float(observed[0]), n_agents=n_agents, seed=initial_seed)
+    initial = case_initial_opinions(case_id, float(observed[0]), n_agents=n_agents, seed=seed)
     observed_range = float(np.ptp(observed))
     # A constant observed trajectory has no range to normalise by; use the
     # natural polarization scale rather than amplifying round-off.
@@ -338,7 +339,7 @@ def _build_case_context(
         case_id=case_id,
         observed=observed,
         initial_opinions=initial,
-        simulation_seed=simulation_seed,
+        simulation_seed=case_simulation_seed(seed, case_id),
         eta=eta,
         trajectory_scale=trajectory_scale,
     )
@@ -605,7 +606,9 @@ def _prior_summary(
             "min": spec.minimum,
             "max": spec.maximum,
             "truncated_mean": float(truncnorm.mean(a, b, loc=spec.mean, scale=spec.std)),
-            "truncated_std": float(truncnorm.stats(a, b, loc=spec.mean, scale=spec.std)[1]),
+            "truncated_std": math.sqrt(
+                float(truncnorm.stats(a, b, loc=spec.mean, scale=spec.std)[1])
+            ),
             "sample_mean": float(np.mean(values)),
             "sample_std": float(np.std(values)),
             "sample_q05": float(np.quantile(values, 0.05)),
@@ -1193,9 +1196,9 @@ def synthetic_parameter_recovery(config: Mapping, seed: int) -> dict:
     case_id = synthetic.get("case_id", "synthetic_recovery")
     if not isinstance(case_id, str) or not case_id.strip():
         raise ValueError("synthetic.case_id must be a non-empty string")
-    initial_seed = _derive_seed(master_seed, "initial_opinions", case_id)
-    simulation_seed = _derive_seed(master_seed, "simulation_noise", case_id)
-    initial = initial_opinions_from_p(initial_polarization, n_agents=n_agents, seed=initial_seed)
+    initial = case_initial_opinions(
+        case_id, initial_polarization, n_agents=n_agents, seed=master_seed
+    )
     synthetic_trajectory, _ = simulate_opinion_dynamics(
         sigma=truth["sigma"],
         epsilon=truth["epsilon"],
@@ -1203,7 +1206,7 @@ def synthetic_parameter_recovery(config: Mapping, seed: int) -> dict:
         n_agents=n_agents,
         n_steps=n_steps,
         initial_opinions=initial,
-        seed=simulation_seed,
+        seed=case_simulation_seed(master_seed, case_id),
         eta=eta,
     )
 

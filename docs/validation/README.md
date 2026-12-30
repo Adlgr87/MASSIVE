@@ -16,6 +16,7 @@
 | Agent team prompt | [PROMPT_CALIBRACION_EQUIPO_AGENTES.md](PROMPT_CALIBRACION_EQUIPO_AGENTES.md) ||
 | Validation Lab | [VALIDATION_LAB.md](VALIDATION_LAB.md) | [VALIDATION_LAB_ES.md](VALIDATION_LAB_ES.md) |
 | Experiment registry and provenance | [../../datasets/validation_lab/README.md](../../datasets/validation_lab/README.md) | |
+| Real-validation diagnosis | [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md) | [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md) |
 
 ---
 

@@ -17,6 +17,12 @@ Canonical project identity: **Mathematical Architecture for Scalable Social Inte
 - Missing real experiments, distributional observations, GPU measurements, or expert review are `BLOCKED`, never fabricated.
 - Every artifact records commit, seeds, package versions, input hashes, and output hashes.
 
+## Initialization and mechanism contract
+
+Calibration, blind forecasting, synthetic recovery, and Morris sensitivity use the same day-0 observable-to-state helper and seed derivation. Forecast ensemble members share that latent initial state while retaining independent process-noise seeds. Mechanism settings are read from the nested `mechanisms` block, and the LOD fidelity gate uses the calibrated candidate's σ/ε/λ rather than default physics. Prior summaries report the standard deviation of the truncated normal, not its variance.
+
+The reproduced real-validation failure and the pipeline fixes are documented in [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md). No threshold or real-data split was changed.
+
 ## Quick start
 
 ```bash
