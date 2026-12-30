@@ -71,7 +71,7 @@ app = FastAPI(
     title="MASSIVE UIL API",
     version="1.0.0",
     description=(
-        "MASSIVE — Mathematical Architecture for Scalable Social Interaction "
+        "MASSIVE — Mathematical Architecture for Scalable Social Interactions "
         "and Virtual Engine.  Versioned API surface (`/v1/`) for simulation, "
         "forecasting, and intervention analysis."
     ),

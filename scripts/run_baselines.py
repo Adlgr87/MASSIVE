@@ -20,22 +20,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 
-from benchmarks.baselines import (
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from benchmarks.baselines import (  # noqa: E402
     AR1Baseline,
     MovingAverageBaseline,
     NaiveBaseline,
     SeasonalNaiveBaseline,
 )
-from benchmarks.io import load_cases
-from benchmarks.metrics import directional_accuracy, mae, rmse
-from benchmarks.walk_forward import rolling_origin_splits
+from benchmarks.io import load_cases  # noqa: E402
+from benchmarks.metrics import directional_accuracy, mae, rmse  # noqa: E402
+from benchmarks.walk_forward import rolling_origin_splits  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "reports" / "baselines_12cases.json"
 CASES_DIR = ROOT / "datasets" / "real_cases"
 

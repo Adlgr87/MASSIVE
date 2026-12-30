@@ -1,5 +1,5 @@
 site_name: MASSIVE Documentation
-site_description: MASSIVE — Hybrid social dynamics simulator. Numerical core + LLM as regime selector.
+site_description: Mathematical Architecture for Scalable Social Interactions and Virtual Engine
 theme:
   name: material
   palette:
@@ -46,6 +46,8 @@ nav:
       - NAMING_CONVENTIONS.md: NAMING_CONVENTIONS.md
   - Validation (PVU-BS):
       - Overview: validation/README.md
+      - Validation Lab (EN): validation/VALIDATION_LAB.md
+      - Validation Lab (ES): validation/VALIDATION_LAB_ES.md
       - Protocol (EN): validation/PVU_MASSIVE_EN.md
       - Protocolo (ES): validation/PVU_MASSIVE_ES.md
       - Pre-registration (EN): validation/preregistration_template_EN.md

@@ -47,6 +47,18 @@ CASES_DIR = Path(__file__).resolve().parents[1] / "datasets" / "real_cases"
 CASES_DIR_ALIAS = CASES_DIR
 
 
+def _sealed_backtester(tmp_path, case_ids=("brazil_election_2022",), **kwargs):
+    """Create explicit sealed records before constructing a validation run."""
+    bt = Backtester(
+        preregistration_dir=tmp_path / "prereg",
+        key_file=tmp_path / "prereg.key",
+        **kwargs,
+    )
+    for case_id in case_ids:
+        bt.create_preregistration(case_id)
+    return bt
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # METRIC FUNCTIONS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -111,7 +123,7 @@ class TestDTWRMSE:
         assert 0.0 < result <= 0.1
 
     def test_empty_arrays(self):
-        assert dtw_rmse(np.array([]), np.array([])) == 0.0
+        assert np.isnan(dtw_rmse(np.array([]), np.array([])))
 
     def test_different_lengths(self):
         a = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
@@ -131,7 +143,7 @@ class TestDirectionError:
         assert direction_error(a, b) == 1.0
 
     def test_too_short(self):
-        assert direction_error(np.array([1.0]), np.array([1.0])) == 0.0
+        assert np.isnan(direction_error(np.array([1.0]), np.array([1.0])))
 
 
 class TestCoverage90CI:
@@ -163,37 +175,39 @@ class TestCoverage90CI:
 
 
 class TestBacktesterLoading:
-    def test_load_brexit_event(self):
+    def test_load_brazil_event(self):
         bt = Backtester(n_agents=50, ensemble_size=10, seed=42)
-        event = bt.load_event("brexit_referendum_2016")
-        assert event["case_id"] == "brexit_referendum_2016"
-        assert event["n_timesteps"] == 11
+        event = bt.load_event("brazil_election_2022")
+        assert event["case_id"] == "brazil_election_2022"
+        assert event["n_timesteps"] == 12
         assert event["scenario_type"] == "polarization_spike"
-        assert event["meta"].get("target_variable") == "leave_vote_share"
+        assert event["meta"].get("target_variable") == "polarization_index"
 
-    def test_load_egypt_event(self):
+    def test_load_chile_event(self):
         bt = Backtester(n_agents=50, ensemble_size=10, seed=42)
-        event = bt.load_event("egypt_arab_spring_2011")
-        assert event["meta"].get("target_variable") == "fraction_participating"
+        event = bt.load_event("chile_estallido_2019")
+        assert event["meta"].get("target_variable") == "polarization_index"
 
     def test_load_nonexistent_case(self):
         bt = Backtester(n_agents=50, ensemble_size=10, seed=42)
         with pytest.raises(FileNotFoundError):
             bt.load_event("nonexistent_case")
 
-    def test_loads_all_12_cases(self):
+    def test_loads_all_6_supported_cases_and_rejects_6_unsupported(self):
         bt = Backtester(n_agents=50, ensemble_size=10, seed=42)
         import os
 
         case_dirs = [d for d in os.listdir(CASES_DIR) if os.path.isdir(CASES_DIR / d)]
         loaded = 0
+        rejected = 0
         for case_id in sorted(case_dirs):
             try:
                 bt.load_event(case_id)
                 loaded += 1
-            except Exception:
-                pass
-        assert loaded == 12
+            except ValueError:
+                rejected += 1
+        assert loaded == 6
+        assert rejected == 6
 
 
 class TestBacktesterThresholds:
@@ -216,12 +230,12 @@ class TestBacktesterThresholds:
 
 
 class TestBacktesterRun:
-    def test_run_brexit_backtest(self):
-        """End-to-end backtest on Brexit with small ensemble for speed."""
-        bt = Backtester(n_agents=30, ensemble_size=5, seed=42)
-        result = bt.run_backtest("brexit_referendum_2016")
+    def test_run_brazil_backtest(self, tmp_path):
+        """End-to-end backtest on Brazil with small ensemble for speed."""
+        bt = _sealed_backtester(tmp_path, n_agents=30, ensemble_size=5, seed=42)
+        result = bt.run_backtest("brazil_election_2022")
 
-        assert result.case_id == "brexit_referendum_2016"
+        assert result.case_id == "brazil_election_2022"
         assert result.metrics.wasserstein >= 0
         assert result.metrics.kl_divergence >= 0
         assert result.metrics.dtw_rmse >= 0
@@ -233,25 +247,27 @@ class TestBacktesterRun:
         assert result.gates["G1"] is True
         assert result.gates["G2"] is True
 
-    def test_preregistration_file_exists(self):
-        bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        result = bt.run_backtest("brexit_referendum_2016")
+    def test_preregistration_file_exists(self, tmp_path):
+        bt = _sealed_backtester(tmp_path, n_agents=20, ensemble_size=5, seed=42)
+        result = bt.run_backtest("brazil_election_2022")
         assert Path(result.prereg_path).exists()
 
-    def test_trajectories_correct_length(self):
-        bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        result = bt.run_backtest("brexit_referendum_2016")
+    def test_trajectories_correct_length(self, tmp_path):
+        bt = _sealed_backtester(tmp_path, n_agents=20, ensemble_size=5, seed=42)
+        result = bt.run_backtest("brazil_election_2022")
         # Simulated trajectory should have same length as observed
         assert len(result.simulated_trajectory) == len(result.observed_trajectory)
 
-    def test_at_least_3_cases_backtested(self):
+    def test_at_least_3_cases_backtested(self, tmp_path):
         """G4: Backtesting must run on ≥3 historical events."""
-        bt = Backtester(n_agents=30, ensemble_size=5, seed=42)
         test_cases = [
-            "brexit_referendum_2016",
+            "brazil_election_2022",
             "us_election_2020",
-            "south_korea_candlelight_2016",
+            "chile_estallido_2019",
         ]
+        bt = _sealed_backtester(
+            tmp_path, case_ids=test_cases, n_agents=30, ensemble_size=5, seed=42
+        )
         results = []
         for case_id in test_cases:
             result = bt.run_backtest(case_id)
@@ -264,21 +280,35 @@ class TestBacktesterRun:
 
 
 class TestPreRegistration:
-    def test_pre_register_creates_file(self):
-        bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        record = bt.pre_register("brexit_referendum_2016")
+    def test_explicit_create_then_pre_register_verifies_file(self, tmp_path):
+        bt = Backtester(
+            n_agents=20,
+            ensemble_size=5,
+            seed=42,
+            preregistration_dir=tmp_path / "prereg",
+            key_file=tmp_path / "prereg.key",
+        )
+        record = bt.create_preregistration("brazil_election_2022")
+        assert bt.pre_register("brazil_election_2022") == record
 
-        assert record["case_id"] == "brexit_referendum_2016"
+        assert record["case_id"] == "brazil_election_2022"
         assert "hypothesis" in record
         assert "hypothesis_null" in record
         assert "metrics" in record
         assert "thresholds" in record
         assert "calibrated_params" in record
         assert "gates" in record
+        assert record["ensemble_design"]["parameter_sampling"] == "gaussian_around_calibrated"
 
-    def test_pre_reg_has_all_metrics(self):
-        bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        record = bt.pre_register("chile_estallido_2019")
+    def test_pre_reg_has_all_metrics(self, tmp_path):
+        bt = Backtester(
+            n_agents=20,
+            ensemble_size=5,
+            seed=42,
+            preregistration_dir=tmp_path / "prereg",
+            key_file=tmp_path / "prereg.key",
+        )
+        record = bt.create_preregistration("chile_estallido_2019")
         metric_names = [m["name"] for m in record["metrics"]]
         assert set(metric_names) == {
             "wasserstein",
@@ -483,27 +513,34 @@ class TestDataProvenance:
 class TestEndToEndIntegration:
     """Tier 1 integration: ABC calibration feeds into backtesting."""
 
-    def test_abc_to_backtest_pipeline(self):
+    def test_abc_to_backtest_pipeline(self, tmp_path):
         """ABC-calibrated params should produce a runnable backtest."""
         abc = ABCCalibrator(n_agents=30, n_steps=10, seed=42)
         abc.calibrate(Brexit_OBS, n_rounds=2, n_samples=20, threshold=0.5, seed=42)
         params = abc.posterior_mean_params()
 
         # Use the calibrated params directly in the backtester
-        bt = Backtester(
+        bt = _sealed_backtester(
+            tmp_path,
             n_agents=30,
             ensemble_size=5,
             seed=42,
             calibrated_params=params,
         )
-        result = bt.run_backtest("brexit_referendum_2016")
-        assert result.case_id == "brexit_referendum_2016"
+        result = bt.run_backtest("brazil_election_2022")
+        assert result.case_id == "brazil_election_2022"
         assert result.metrics.passed_all is not None
 
-    def test_prereg_seals_before_simulation(self):
-        """Pre-registration must be created before backtest runs."""
-        bt = Backtester(n_agents=20, ensemble_size=5, seed=42)
-        prereg = bt.pre_register("brexit_referendum_2016")
+    def test_prereg_seals_before_simulation(self, tmp_path):
+        """Pre-registration must be created explicitly before backtest runs."""
+        bt = Backtester(
+            n_agents=20,
+            ensemble_size=5,
+            seed=42,
+            preregistration_dir=tmp_path / "prereg",
+            key_file=tmp_path / "prereg.key",
+        )
+        prereg = bt.create_preregistration("brazil_election_2022")
         assert "registered_at" in prereg
         assert "gates" in prereg
         assert "calibrated_params" in prereg
