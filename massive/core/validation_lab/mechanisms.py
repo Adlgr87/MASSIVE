@@ -2239,7 +2239,7 @@ def evaluate_experiment_registry(
     real_g = [float(row["effect_size"]) for row in real]
     real_hedges_g = [float(row["hedges_g"]) for row in real if row["hedges_g"] is not None]
     effect_size_metrics = Counter(row["effect_size_metric"] or "unspecified" for row in real)
-    homogeneous_effects = len(effect_size_metrics) == 1
+    homogeneous_effects = bool(real) and all(row["effect_size_metric"] for row in real) and len(effect_size_metrics) == 1
     metrics = {
         "n_experiments": len(valid),
         "n_real_experiments": len(real),
