@@ -23,6 +23,10 @@ Calibration, blind forecasting, synthetic recovery, and Morris sensitivity use t
 
 The reproduced real-validation failure and the pipeline fixes are documented in [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md). No threshold or real-data split was changed.
 
+## Train-only protocol selection
+
+`make validate-lab-select` builds rolling-origin folds inside the outer training slices and compares calibration objectives, ABC rounds, ensemble sampling/summaries, persistence blends, and raw versus conformal intervals with leave-one-fold-out selection. The command writes a strict JSON report and a selected YAML config under `reports/validation_lab/phase2/`; its public API accepts training arrays only. The selected config is committed and sealed before the final holdout is evaluated.
+
 ## Quick start
 
 ```bash

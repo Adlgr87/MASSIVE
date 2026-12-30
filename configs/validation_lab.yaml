@@ -11,7 +11,7 @@ dataset:
 calibration:
   n_agents: 40
   n_samples: 96
-  n_rounds: 3
+  n_rounds: 1
   priors:
     sigma: {mean: 0.1001, sd: 0.015, min: 0.01, max: 0.20}
     epsilon: {mean: 0.2525, sd: 0.03, min: 0.20, max: 0.35}
@@ -19,6 +19,10 @@ calibration:
   synthetic:
     enabled: true
     n_steps: 12
+  distance_metric: rmse
+  distance_weights:
+    trajectory_rmse: 0.7
+    final_std_error: 0.3
 
 validation:
   ensemble_size: 24
@@ -37,6 +41,13 @@ validation:
     max_ece: 0.05
     max_interval_width: 0.50
     max_paired_p_value: 0.05
+  ensemble_sampling: systematic
+  ensemble_strategy: posterior_mean
+  persistence_blend: 0.10
+  interval_calibration:
+    method: conformal
+    lower_offset: -0.06947932528201174
+    upper_offset: 0.06203511983349519
 
 mechanisms:
   sensitivity:

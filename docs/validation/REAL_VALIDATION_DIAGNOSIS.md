@@ -39,6 +39,32 @@
 - No se convirtieron `FAIL` o `BLOCKED` en `PASS` artificialmente.
 - Las correcciones se justifican por contratos de inicialización, configuración y teoría estadística; el protocolo corregido se sella de nuevo sobre un commit limpio antes de evaluar.
 
+## Fase 2: selección anidada solo train
+
+Se construyeron 18 folds walk-forward dentro de los slices externos de entrenamiento (6 casos, 3 orígenes por caso). Se compararon 7 configuraciones de calibración —RMSE/MAE, trayectoria/std final, 1/2/3 rondas— con 32 estrategias de ensemble —muestreo sistemático/ponderado, media/mediana y mezcla con persistencia— mediante selección leave-one-fold-out. El holdout final no intervino en esta selección.
+
+| Métrica train-only | Valor |
+|---|---:|
+| MAE anidado leave-one-fold-out | 0.0341240 |
+| MAE persistencia | 0.0382407 |
+| Ratio anidado / persistencia | 0.89235 |
+| MAE del candidato finalmente seleccionado | 0.0336056 |
+| Ratio final train-only / persistencia | 0.87879 |
+| Cobertura 90 % raw cruzada | 0.05556 |
+| Cobertura 90 % conformal cruzada | 0.86111 |
+| ECE conformal cruzado | 0.03889 |
+| Interval score raw | 0.63360 |
+| Interval score conformal | 0.21209 |
+
+El candidato seleccionado fue `abc_prior_1r | systematic | posterior_mean | blend=0.10`: una ronda de ABC (equivalente a no filtrar el prior), media del ensemble y 10 % de corrección del modelo sobre persistencia. Las 2–3 rondas de ABC no ganaron la selección anidada; esto apunta a que el calibrador no extrae una señal estable con el corpus actual y a que persistencia es un baseline fuerte.
+
+La calibración conformal usó residuales fuera de fold y seleccionó offsets `lower=-0.06947932528201174`, `upper=0.06203511983349519`. El protocolo queda pre-registrado en `configs/validation_lab.yaml`; el holdout final se evaluará una sola vez después del commit limpio.
+
+## Revisión T5/T6
+
+- **T5:** con la configuración real corregida, el control `M=N` fue exacto en 10/10 semillas, la conservación de conteos y el día 0 exacto pasaron. El fallo restante (`max_wasserstein=0.300337`, `min_sign_agreement=0.35`) proviene de la aproximación real: la compresión colapsa heterogeneidad intra-clúster y trata cada clúster como un agente. No se encontró un bug adicional de contrato en la configuración ejercida; no se ajustó el margen.
+- **T6:** la asimilación limpia y ruidosa mejora sobre el modelo sesgado; la condición corrupta tiene mejor divergencia final porque el filtro rechaza los outliers. El gate exige que la corrupción empeore la divergencia final, por lo que su `FAIL` refleja una limitación de la sonda de robustez, no un bug demostrado del workflow. No se cambió esa semántica para forzar `PASS`.
+
 ## Limitaciones científicas que permanecen
 
 - El corpus sigue en Tier 1: 169 observaciones reconstruidas, 11–15 por caso, sin identificabilidad caso a caso.

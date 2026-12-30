@@ -117,6 +117,24 @@ def test_calibration_and_forecast_share_initialization_contract() -> None:
     assert float(np.std(context.initial_opinions)) == pytest.approx(observed[0], abs=1e-12)
 
 
+def test_calibration_records_mae_objective() -> None:
+    case_id, values = _training_case()
+    candidate = abc_smc_tier1(
+        [(case_id, values)], _config(n_rounds=1, distance_metric="mae"), {}, seed=17
+    )
+
+    assert candidate["distance_metric"] == "mae"
+    assert "normalized_trajectory_mae" in candidate["training_metrics"][case_id]
+
+
+def test_invalid_calibration_metric_is_rejected() -> None:
+    case_id, values = _training_case()
+    with pytest.raises(ValueError, match="distance_metric"):
+        abc_smc_tier1(
+            [(case_id, values)], _config(n_rounds=1, distance_metric="unsupported"), {}, seed=17
+        )
+
+
 def test_candidate_role_hash_and_training_only_metrics() -> None:
     case_id, values = _training_case()
     preregistration = _sealed_preregistration()
