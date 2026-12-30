@@ -456,9 +456,12 @@ class Backtester:
         # Pre-registration artefacts are *evidence*: they must not be rewritten
         # as a side effect of running a test or a throw-away backtest. Callers
         # that do not intend to seal the canonical record pass a temp dir here.
-        if prereg_dir is not None and preregistration_dir is not None:
-            if Path(prereg_dir) != Path(preregistration_dir):
-                raise ValueError("prereg_dir and preregistration_dir must refer to the same path")
+        if (
+            prereg_dir is not None
+            and preregistration_dir is not None
+            and Path(prereg_dir) != Path(preregistration_dir)
+        ):
+            raise ValueError("prereg_dir and preregistration_dir must refer to the same path")
         selected_prereg_dir = preregistration_dir if preregistration_dir is not None else prereg_dir
         self.prereg_dir = Path(selected_prereg_dir or _PREREG_DIR)
         self.registry_path = registry_path
