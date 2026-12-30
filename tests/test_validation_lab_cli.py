@@ -118,6 +118,8 @@ def test_expert_review_accepts_final_complete_yaml(tmp_path: Path) -> None:
         yaml.safe_dump(
             {
                 "status": "final",
+                "review_type": "human_expert_review",
+                "human_signoff": True,
                 "reviewers": [{"id": "r1"}, {"id": "r2"}],
                 "phenomena": [
                     {
@@ -154,6 +156,152 @@ def test_expert_review_accepts_final_complete_yaml(tmp_path: Path) -> None:
     )
     assert result["status"] == "PASS"
     assert result["inter_rater_agreement"] == 1.0
+    assert result["human_signoff"] is True
+
+
+@pytest.mark.parametrize("human_signoff", [False, "true", 1])
+def test_expert_review_blocks_ai_assisted_without_explicit_human_signoff(
+    tmp_path: Path, human_signoff: object
+) -> None:
+    review_path = tmp_path / "review.yaml"
+    review_path.write_text(
+        yaml.safe_dump(
+            {
+                "status": "final",
+                "review_type": "ai_assisted_literature_review",
+                "human_signoff": human_signoff,
+                "reviewers": [{"id": "ai-reviewer-a"}, {"id": "ai-reviewer-b"}],
+                "phenomena": [
+                    {
+                        "id": "spiral_of_silence",
+                        "expected_classification": "requires_new_module",
+                        "reviews": [
+                            {
+                                "reviewer": "ai-reviewer-a",
+                                "classification": "requires_new_module",
+                                "evidence": [
+                                    "Noelle-Neumann 1974 https://doi.org/10.1111/j.1460-2466.1974.tb00367.x"
+                                ],
+                            },
+                            {
+                                "reviewer": "ai-reviewer-b",
+                                "classification": "requires_new_module",
+                                "evidence": [
+                                    "Glynn, Hayes & Shanahan 1997 https://doi.org/10.1086/297808"
+                                ],
+                            },
+                        ],
+                    }
+                ],
+                "classification_values": ["requires_new_module"],
+                "inter_rater_agreement": 1.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = cli._expert_review_status(
+        {
+            "expert_review": {
+                "required": True,
+                "path": str(review_path),
+                "required_phenomena": ["spiral_of_silence"],
+            }
+        }
+    )
+    assert result["status"] == "BLOCKED"
+    assert result["human_signoff"] is False
+    assert result["ai_assisted"] is True
+    assert "human_signoff must be true" in result["reason"]
+
+
+def test_expert_review_rejects_duplicate_roster_ids(tmp_path: Path) -> None:
+    review_path = tmp_path / "review.yaml"
+    review_path.write_text(
+        yaml.safe_dump(
+            {
+                "status": "final",
+                "human_signoff": True,
+                "reviewers": [{"id": "r1"}, {"id": "r1", "name": "duplicate"}],
+                "phenomena": [
+                    {
+                        "id": "spiral_of_silence",
+                        "expected_classification": "captured",
+                        "reviews": [
+                            {
+                                "reviewer": "r1",
+                                "classification": "captured",
+                                "evidence": ["source one https://example.com/one"],
+                            },
+                            {
+                                "reviewer": "r2",
+                                "classification": "captured",
+                                "evidence": ["source two https://example.com/two"],
+                            },
+                        ],
+                    }
+                ],
+                "classification_values": ["captured"],
+                "inter_rater_agreement": 0.5,
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = cli._expert_review_status(
+        {
+            "expert_review": {
+                "required": True,
+                "path": str(review_path),
+                "required_phenomena": ["spiral_of_silence"],
+            }
+        }
+    )
+    assert result["status"] == "BLOCKED"
+    assert result["duplicate_roster_ids"] == ["r1"]
+    assert "duplicate reviewer ids in roster: r1" in result["reason"]
+
+
+def test_expert_review_rejects_duplicate_phenomenon_ids(tmp_path: Path) -> None:
+    review_path = tmp_path / "review.yaml"
+    phenomenon = {
+        "id": "spiral_of_silence",
+        "expected_classification": "captured",
+        "reviews": [
+            {
+                "reviewer": "r1",
+                "classification": "captured",
+                "evidence": ["source one https://example.com/one"],
+            },
+            {
+                "reviewer": "r2",
+                "classification": "captured",
+                "evidence": ["source two https://example.com/two"],
+            },
+        ],
+    }
+    review_path.write_text(
+        yaml.safe_dump(
+            {
+                "status": "final",
+                "human_signoff": True,
+                "reviewers": [{"id": "r1"}, {"id": "r2"}],
+                "phenomena": [phenomenon, phenomenon],
+                "classification_values": ["captured"],
+                "inter_rater_agreement": 1.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = cli._expert_review_status(
+        {
+            "expert_review": {
+                "required": True,
+                "path": str(review_path),
+                "required_phenomena": ["spiral_of_silence"],
+            }
+        }
+    )
+    assert result["status"] == "BLOCKED"
+    assert "duplicate phenomenon id: spiral_of_silence" in result["reason"]
 
 
 def test_expert_review_rejects_duplicate_reviewer_votes(tmp_path: Path) -> None:
