@@ -278,7 +278,7 @@ which is insufficient for retraining neural networks.
 | **Tier-1 ABC-SMC** | Train-only calibration of aggregate σ, ε, λ with strong priors | `massive/core/validation_lab/calibration.py` |
 | **Blind temporal holdout** | Day-0 forecasts, baselines, process metrics, and calibrated intervals | `massive/core/validation_lab/forecasting.py`, `metrics.py` |
 | **Mechanism tests** | LOD equivalence, quantization, sensitivity, assimilation robustness, real-experiment audit | `massive/core/validation_lab/mechanisms.py` |
-| **Transfer and expert review** | Leave-one-country-out transfer plus structured human rubric | `transfer.py`, `configs/validation_lab/expert_review_template.yaml` |
+| **Transfer and expert review** | Leave-one-country-out transfer plus structured AI-assisted literature-review draft; human expert sign-off required | `transfer.py`, `configs/validation_lab/expert_review.yaml` |
 | **Independent verdict** | Strict PASS/FAIL/BLOCKED report and reproducible artifact manifest | `massive/core/validation_lab/reporting.py` |
 
 Preregistrations and candidate scientific artifacts are HMAC-SHA256 authenticated with an external key at `~/.config/massive/preregistration.key` (override with `MASSIVE_PREREG_KEY_FILE`); no key is stored in the repository.

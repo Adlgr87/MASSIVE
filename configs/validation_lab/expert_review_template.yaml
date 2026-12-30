@@ -1,6 +1,12 @@
 schema_version: 1
 review_id: validation-lab-expert-review
 status: draft
+review_type: ai_assisted_literature_review
+human_signoff: false
+signoff:
+  status: pending_human_expert
+  required_role: domain_expert
+  notes: AI-assisted literature review only; human expert approval is required before T7 can pass.
 domain: opinion dynamics and social simulation
 reviewers: []
 inter_rater_agreement: null
@@ -11,61 +17,92 @@ phenomena:
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
   - id: institutional_distrust
     description: Institutional distrust modulates authority and media weight
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
   - id: influencer_vs_peer
     description: High-degree influencer influence versus peer influence
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
   - id: economic_interest
     description: Opinions follow direct economic interest rather than friends
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
   - id: identity_anchor
     description: Opinion as tribal signal resistant to evidence
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
   - id: strategic_voting
     description: Strategic abstention and reaction to published predictions
     expected_classification: null
     reviews:
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
       - reviewer: null
+        reviewer_type: null
         classification: unreviewed
         evidence: []
+        limitations: []
+required_phenomena:
+  - spiral_of_silence
+  - institutional_distrust
+  - influencer_vs_peer
+  - economic_interest
+  - identity_anchor
+  - strategic_voting
 classification_values:
   - captured
   - capturable_with_existing_parameter
