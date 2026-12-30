@@ -1,0 +1,2214 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Mathematical Architecture for Scalable Social Interactions and Virtual Engine">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>MASSIVE — CI Evidence Audit - MASSIVE Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#massive-ci-evidence-audit" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MASSIVE Documentation" class="md-header__button md-logo" aria-label="MASSIVE Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MASSIVE Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              MASSIVE — CI Evidence Audit
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MASSIVE Documentation" class="md-nav__button md-logo" aria-label="MASSIVE Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MASSIVE Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/coupling_matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coupling Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../factbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Factbook Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Interface
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LLM Interface
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MASSIVE_LLM_INTERFACE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interface spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LLM_PROMPTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt templates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production Readiness
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Production Readiness
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../production-readiness-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit & Risk Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/current-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture (current)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/target-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture (target)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/PRODUCTION_ARCHITECTURE_SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production Architecture Spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/safety_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Safety Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbooks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Runbooks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../runbooks/local-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../runbooks/operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../runbooks/incidents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incidents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/secrets-and-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Secrets & Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OBSERVABILITY_AND_SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability & Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backup_restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup & Restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../disaster_recovery_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Disaster Recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DOCKER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ENV_VARS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NAMING_CONVENTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NAMING_CONVENTIONS.md
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation (PVU-BS)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Validation (PVU-BS)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/VALIDATION_LAB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation Lab (EN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/VALIDATION_LAB_ES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation Lab (ES)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/EXPERT_REVIEW_AI_ASSISTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Revisión experta asistida por IA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/PVU_MASSIVE_EN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protocol (EN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/PVU_MASSIVE_ES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protocolo (ES)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/preregistration_template_EN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-registration (EN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/preregistration_template_ES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-registro (ES)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/validation_report_template_EN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report template (EN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/validation_report_template_ES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plantilla de reporte (ES)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cards/BENCHMARK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark Card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cards/REPRODUCIBILITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility Card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/test-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance Baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-environment-and-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Environment and isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-baseline-commands-and-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Baseline commands and results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Baseline commands and results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#remote-evidence-already-present-on-the-base-sha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remote evidence already present on the base SHA
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-mypy-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. mypy baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-secret-classification-values-never-recorded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Secret classification (values never recorded)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-structural-findings-and-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Structural findings and limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-remediation-results-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Remediation results (local)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-qa-remediation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. QA remediation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="massive-ci-evidence-audit">MASSIVE — CI Evidence Audit</h1>
+<p><strong>Date:</strong> 2026-12-28<br />
+<strong>Base SHA:</strong> <code>b59c2bac48d7a216b9b33c7ea4f844ab4449dea8</code> (<code>main</code>)<br />
+<strong>Worker branch:</strong> <code>team/massive/ci-evidence</code><br />
+<strong>Worktree:</strong> <code>/home/adlg/orca/workspaces/MASSIVE/team-massive</code></p>
+<h2 id="1-environment-and-isolation">1. Environment and isolation</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OS</td>
+<td>Linux 7.3.11-300.fc45.x86_64</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.11.15 (<code>.venv</code>, created by <code>uv</code>)</td>
+</tr>
+<tr>
+<td>uv</td>
+<td>0.13.15</td>
+</tr>
+<tr>
+<td>pytest</td>
+<td>9.1.1</td>
+</tr>
+<tr>
+<td>mypy</td>
+<td>2.3.1</td>
+</tr>
+<tr>
+<td>Ruff</td>
+<td>0.16.3</td>
+</tr>
+<tr>
+<td>Black</td>
+<td>24.10.0</td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td>8.30.1</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>CLI 29.10.2; daemon 29.10.2 available</td>
+</tr>
+</tbody>
+</table>
+<p>No global Python packages or global Hermes/Orca configuration were modified. The worktree was clean at the base SHA. Tests mutate tracked preregistration/provenance fixtures; those generated changes were restored with <code>git restore</code> after measurement.</p>
+<h2 id="2-baseline-commands-and-results">2. Baseline commands and results</h2>
+<p>Durations below are wall-clock measurements on this host, not estimates.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th style="text-align: right;">Exit</th>
+<th style="text-align: right;">Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git rev-parse HEAD</code> / <code>git branch --show-current</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">&lt;1 s</td>
+<td><code>b59c2ba…</code> / <code>team/massive/ci-evidence</code></td>
+</tr>
+<tr>
+<td><code>git ls-remote origin refs/heads/main</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">&lt;1 s</td>
+<td><code>b59c2ba…</code>, matching the worktree base</td>
+</tr>
+<tr>
+<td><code>uv sync --locked --python 3.11 --extra dev --extra api --extra scientific --extra ml --extra docs</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11 s</td>
+<td>Pre-existing lock drift: <code>pyproject.toml</code> version <code>1.0.0</code>, <code>uv.lock</code> records <code>0.1.0</code></td>
+</tr>
+<tr>
+<td><code>uv sync --frozen --python 3.11 --extra dev --extra api --extra scientific --extra ml --extra docs</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">810 s</td>
+<td>Isolated environment installed; first attempt hit the 600 s command timeout during large CUDA/torch downloads, retry completed</td>
+</tr>
+<tr>
+<td><code>uv sync --frozen … --extra llm</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6 s</td>
+<td>Optional LLM dependencies installed to match <code>requirements.txt</code></td>
+</tr>
+<tr>
+<td><code>uv pip install --python .venv/bin/python 'pyarrow&gt;=14.0'</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">22 s</td>
+<td>Temporary baseline repair for a manifest gap; installed <code>pyarrow==27.0.0</code></td>
+</tr>
+<tr>
+<td><code>git ls-files -z '*.py' \| xargs -0 .venv/bin/ruff check</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">&lt;1 s</td>
+<td>All checks passed</td>
+</tr>
+<tr>
+<td><code>git ls-files -z '*.py' \| xargs -0 .venv/bin/black --check</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3 s</td>
+<td>236 tracked files unchanged</td>
+</tr>
+<tr>
+<td><code>.venv/bin/python scripts/typecheck_slice.py</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">33 s</td>
+<td>No issues in 31 source files</td>
+</tr>
+<tr>
+<td><code>.venv/bin/python -m mypy --config-file pyproject.toml massive/ backend/ services/ massive_core/ interpreter_layer.py langchain_workflows.py</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4 s</td>
+<td>36 errors in 8 files; details below</td>
+</tr>
+<tr>
+<td><code>.venv/bin/python -m pytest tests/ -q --tb=line --junitxml=… --cov=… --cov-report=xml:… --cov-report=json:… --cov-fail-under=30</code></td>
+<td style="text-align: right;">1 initially; 0 after <code>pyarrow</code></td>
+<td style="text-align: right;">75 s initially; 63 s after <code>pyarrow</code></td>
+<td>Initial run: 12 errors + 12 failures from missing Parquet engine. Representative baseline after installing the dependency declared in <code>requirements.txt</code>: <strong>882 total, 866 passed, 0 failed, 0 errors, 16 skipped</strong></td>
+</tr>
+<tr>
+<td>Coverage from the same pytest run</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">included above</td>
+<td><strong>70.8539%</strong> branch coverage; 8,998 statements, 2,338 branches; floor 30% retained</td>
+</tr>
+<tr>
+<td><code>.venv/bin/python -m mkdocs build --strict --site-dir …</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2 s</td>
+<td>Strict docs build passed</td>
+</tr>
+<tr>
+<td><code>.venv/bin/python -m benchmarks.runner --cases datasets/pvu_cases --offline --out … --seed 42</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12 s</td>
+<td>Offline benchmark passed</td>
+</tr>
+</tbody>
+</table>
+<p>The coverage scope was exactly the existing CI scope: <code>massive</code>, <code>massive_core</code>, <code>micro_massive</code>, <code>services</code>, <code>backend</code>, <code>forecast</code>, <code>energy_engine</code>, <code>massive_engine</code>, <code>multilayer_engine</code>, <code>micro_engine</code>, <code>simulator</code>, and <code>api</code>.</p>
+<h3 id="remote-evidence-already-present-on-the-base-sha">Remote evidence already present on the base SHA</h3>
+<ul>
+<li>Main pytest run <a href="https://github.com/Adlgr87/MASSIVE/actions/runs/38824838370">38824838370</a> is green; <code>full-suite</code> took 160 s and reported 70.87% coverage. It uploaded <strong>no artifacts</strong>.</li>
+<li>Build &amp; Publish run <a href="https://github.com/Adlgr87/MASSIVE/actions/runs/38824838326">38824838326</a> failed at lint before Tests/Frontend/Benchmark/Docs/Docker could run.</li>
+<li>Secret scan <a href="https://github.com/Adlgr87/MASSIVE/actions/runs/50778883934">50778883934</a> failed in <code>full-history</code>; the workflow did not pass <code>configs/gitleaks.toml</code>.</li>
+<li>PR #160 (<code>sync/main-prod-readiness</code>, HEAD <code>678f0bfc</code>) and PR #161 (<code>fix/audit-phase0-1</code>, HEAD <code>2d4504c</code>) were inspected read-only and were not modified or merged. PR #161 is based on <code>prod-readiness</code>, not <code>main</code>.</li>
+</ul>
+<h2 id="3-mypy-baseline">3. mypy baseline</h2>
+<p>The gradual slice is green. The expanded general command reports 36 errors in 8 files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align: right;">Errors</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>massive/core/schemas.py</code></td>
+<td style="text-align: right;">3</td>
+<td><code>ParamEntry.value</code> permits intervals; scalar call sites do not narrow</td>
+</tr>
+<tr>
+<td><code>massive/core/physics_calibration.py</code></td>
+<td style="text-align: right;">8</td>
+<td>Same scalar/interval narrowing issue</td>
+</tr>
+<tr>
+<td><code>massive/core/backtesting.py</code></td>
+<td style="text-align: right;">2</td>
+<td>NumPy scalar typing around <code>np.std</code></td>
+</tr>
+<tr>
+<td><code>massive/core/abcsbi.py</code></td>
+<td style="text-align: right;">8</td>
+<td>Reused index variable with array/int types; optional fitted arrays not narrowed</td>
+</tr>
+<tr>
+<td><code>massive/core/convergence_certifier.py</code></td>
+<td style="text-align: right;">4</td>
+<td>Conditional import redefinition; scalar typing after <code>np.isscalar</code></td>
+</tr>
+<tr>
+<td><code>massive/cli/main.py</code></td>
+<td style="text-align: right;">2</td>
+<td>Pydantic <code>Field</code> defaults written positionally</td>
+</tr>
+<tr>
+<td><code>langchain_workflows.py</code></td>
+<td style="text-align: right;">3</td>
+<td>LangChain expects <code>SecretStr</code>, not <code>str</code></td>
+</tr>
+<tr>
+<td><code>interpreter_layer.py</code></td>
+<td style="text-align: right;">6</td>
+<td>Provider client/chain variables inferred from first branch; nullable response content</td>
+</tr>
+</tbody>
+</table>
+<p>No global <code>ignore_errors</code>, <code>|| true</code>, or <code>continue-on-error</code> was used.</p>
+<h2 id="4-secret-classification-values-never-recorded">4. Secret classification (values never recorded)</h2>
+<p>Scans used <code>configs/gitleaks.toml</code>, <code>--redact</code>, and JSON reports outside the repository. Only rule, file, line, commit, and redacted context were inspected.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>File:line</th>
+<th>Commit</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generic-api-key</code></td>
+<td><code>tests/test_ground_truth_layer.py:472</code></td>
+<td><code>e432e069250e1103a18485c982512afb34c71f3e</code></td>
+<td>Negative test fixture passed as <code>unlock_key</code>; non-secret</td>
+</tr>
+<tr>
+<td><code>generic-api-key</code></td>
+<td><code>tests/test_ground_truth_layer.py:468</code></td>
+<td><code>43c327a642697dc1e5fe4443c199dbdd72d8e6d1</code></td>
+<td>Same negative test fixture; non-secret</td>
+</tr>
+<tr>
+<td><code>generic-api-key</code></td>
+<td><code>tests/test_ground_truth_layer.py:468</code></td>
+<td><code>52a7f66a6ee73eb56967a75cb91e02e9d6d83fef</code></td>
+<td>Same negative test fixture; non-secret</td>
+</tr>
+<tr>
+<td><code>curl-auth-header</code></td>
+<td><code>EXAMPLES.md:395</code></td>
+<td><code>2da412cd4a420ac59fc30381eed0e67d1db648bb</code></td>
+<td>Localhost documentation placeholder; non-secret</td>
+</tr>
+<tr>
+<td><code>generic-api-key</code></td>
+<td><code>app.py:687</code></td>
+<td><code>d7c4135ae071c3814c33f1a6c1fd0e8b8d489324</code></td>
+<td>Streamlit UI object key, not a credential</td>
+</tr>
+<tr>
+<td><code>generic-api-key</code></td>
+<td><code>Actualizaciones4_23_26/BeyondSight_UI.jsx:42</code></td>
+<td><code>1062b4ff5bd247db3cdb82eb412f5325a5d47b06</code></td>
+<td>React list item key, not a credential</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>HEAD scan: 1 finding, exit 1, 4 s.</li>
+<li>Full-history scan (<code>--log-opts='--all'</code>): 6 findings, exit 1, 87 s.</li>
+<li>No real credential was identified. History rewriting is neither needed nor authorized.</li>
+<li>Remediation: wire the existing config into Actions and add only path/regex-scoped allowances for the classified non-secret fixtures and documentation placeholders.</li>
+</ul>
+<h2 id="5-structural-findings-and-limitations">5. Structural findings and limitations</h2>
+<ul>
+<li><code>lint.yml</code> references a nonexistent <code>mypy.ini</code>; <code>pyproject.toml</code> is already the canonical config.</li>
+<li><code>publish.yml</code> installs floating Ruff/Black and lints <code>.</code> instead of tracked files.</li>
+<li><code>pytest.yml</code> emits no JUnit/coverage files and no job summary.</li>
+<li><code>Dockerfile</code> copies root <code>nginx.conf</code> and <code>supervisord.conf</code>, but only archived copies exist and <code>docs/</code> is excluded from the Docker context. A baseline image build was therefore <strong>NO MEDIDO</strong>; the structural copy failure is deterministic.</li>
+<li><code>pyarrow</code> is declared in <code>requirements.txt</code> and required by tests, but missing from <code>pyproject.toml</code> and <code>uv.lock</code>.</li>
+<li>Frontend has no test command. Scalability benchmark, cache TTL/LRU remediation, and broad issue reconciliation remain out of scope for this PR.</li>
+<li>Docker runtime smoke will be measured after the Dockerfile fix; no result is claimed before that run.</li>
+</ul>
+<h2 id="6-remediation-results-local">6. Remediation results (local)</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uv lock --check --python 3.11</code></td>
+<td>Exit 0; 188 packages</td>
+</tr>
+<tr>
+<td><code>uv sync --locked --python 3.11 …</code></td>
+<td>Exit 0 in 7 s after adding <code>pyarrow</code> and correcting the locked package version</td>
+</tr>
+<tr>
+<td>General mypy (<code>--no-incremental</code>)</td>
+<td>Exit 0; <strong>0 errors in 91 source files</strong></td>
+</tr>
+<tr>
+<td>Mypy slice</td>
+<td>Exit 0; <strong>0 errors in 31 source files</strong></td>
+</tr>
+<tr>
+<td>Ruff / Black on tracked files</td>
+<td>Exit 0; 239 tracked Python files</td>
+</tr>
+<tr>
+<td>gitleaks HEAD with classified config</td>
+<td>Exit 0 in 9 s; 0 findings</td>
+</tr>
+<tr>
+<td>gitleaks full history with classified config</td>
+<td>Exit 0 in 38 s; 0 findings</td>
+</tr>
+<tr>
+<td><code>scripts/verify.sh</code> with Docker explicitly skipped</td>
+<td>Exit 0 in 296 s initially; final rerun exit 0 in <strong>192 s</strong>, all mandatory non-Docker gates passed</td>
+</tr>
+<tr>
+<td>Full pytest, same coverage scope as baseline</td>
+<td><strong>893 total, 878 passed, 0 failed, 0 errors, 15 skipped</strong> in 99 s</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td><strong>71.2888%</strong> standalone; <strong>71.31%</strong> in the final verifier run; floor remains 30%</td>
+</tr>
+<tr>
+<td>Docker image build (initial repaired Dockerfile)</td>
+<td>Exit 0 in 2,119 s; image 17.9 GB</td>
+</tr>
+<tr>
+<td>Docker HTTP smoke</td>
+<td>Exit 0 in 11 s; <code>/health</code> 200 and <code>/version</code> 200 against the real container</td>
+</tr>
+<tr>
+<td>BuildKit wheel bind-mount optimization</td>
+<td>Exit 0 in 2,202 s; final image <strong>11.27 GB</strong>; smoke exit 0 in 7 s with <code>/health</code> 200 and <code>/version</code> 200</td>
+</tr>
+</tbody>
+</table>
+<p>The initial 17.9 GB image permanently copied the builder wheel directory. The final Dockerfile uses a BuildKit bind mount so those wheels are not retained in the runtime image, reducing the measured image size to 11.27 GB. The optimized image was built and smoked successfully on this host.</p>
+<h2 id="7-qa-remediation">7. QA remediation</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nginx MIME configuration</td>
+<td><code>include /etc/nginx/mime.types;</code> added; JS served as <code>application/javascript</code>, CSS as <code>text/css</code></td>
+</tr>
+<tr>
+<td>Docker smoke through nginx <code>:80</code></td>
+<td>Exit 0 in 7 s; <code>/health</code>, <code>/version</code>, <code>/docs</code>, <code>/openapi.json</code> all HTTP 200 with <code>application/json</code> / <code>text/html</code>; JS/CSS MIME checks passed</td>
+</tr>
+<tr>
+<td>Docker E2E workflow</td>
+<td>Now waits on nginx <code>:80</code> and asserts the same endpoints/content types; uploads <code>docker-e2e-evidence</code> with <code>if: always()</code></td>
+</tr>
+<tr>
+<td>gitleaks configuration</td>
+<td>No global stopwords; five <code>condition = "AND"</code> path/regex allowlists</td>
+</tr>
+<tr>
+<td>gitleaks HEAD (<code>--log-opts=-1</code>)</td>
+<td>Exit 0; 1 commit scanned; 0 findings</td>
+</tr>
+<tr>
+<td>gitleaks full history (<code>--log-opts=--all</code>)</td>
+<td>Exit 0 in 54 s; 390 commits scanned; 0 findings</td>
+</tr>
+<tr>
+<td>gitleaks out-of-path negative control</td>
+<td>Exit 0; exact fixture accepted only in the allowed path and rejected outside it</td>
+</tr>
+<tr>
+<td>Deterministic G-1 guardrails</td>
+<td>AST/bare-except, TODO triage, TypeScript contract sync, and simulator smoke all passed</td>
+</tr>
+<tr>
+<td>Evidence validation</td>
+<td>JUnit counters reconciled against <code>&lt;testcase&gt;</code> elements; coverage counts and finite positive duration validated; head and merge SHAs published separately</td>
+</tr>
+<tr>
+<td>mypy baseline table</td>
+<td>Eight rows now sum to the measured 36 errors</td>
+</tr>
+<tr>
+<td><code>scripts/verify.sh</code> after QA fixes</td>
+<td>Exit 0 in <strong>136 s</strong> with Docker explicitly skipped; <strong>901 total, 886 passed, 0 failed, 0 errors, 15 skipped</strong>; <strong>70.99%</strong> coverage</td>
+</tr>
+</tbody>
+</table>
+<p><code>pip-audit</code> remains available in <code>scripts/verify_harness.py --baseline</code>; README and Makefile explicitly distinguish that network-dependent check from the deterministic default <code>verify.sh</code> gate.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
