@@ -34,7 +34,7 @@ La teoría fundacional vincula miedo al aislamiento, percepción del clima de op
 ### Desconfianza institucional
 
 La desconfianza mediática puede llevar a descartar noticias de campaña y apoyarse más en predisposiciones partidistas.[16]
-El trabajo cualitativo de Ternullo muestra que la desconfianza generalizada puede dificultar formar opiniones confidentes durante pandemia.[17]
+El trabajo cualitativo de Ternullo muestra que la desconfianza generalizada puede dificultar formar opiniones con seguridad durante la pandemia.[17]
 Los experimentos de Druckman muestran que la credibilidad percibida de la fuente modera efectos de framing.[18]
 La evidencia adicional incluye un meta-análisis de confianza política,[29] un experimento sobre credibilidad de información gubernamental[30] y una revisión de persuasión por credibilidad de fuente.[31]
 No existe una función universal que convierta desconfianza en un peso de influencia institucional dentro de un modelo dinámico.
