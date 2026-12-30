@@ -15,7 +15,7 @@
 | Data sourcing plan | [DATA_SOURCES.md](DATA_SOURCES.md) | |
 | Agent team prompt | [PROMPT_CALIBRACION_EQUIPO_AGENTES.md](PROMPT_CALIBRACION_EQUIPO_AGENTES.md) ||
 | Validation Lab | [VALIDATION_LAB.md](VALIDATION_LAB.md) | [VALIDATION_LAB_ES.md](VALIDATION_LAB_ES.md) |
-| Experiment registry and provenance | [../../datasets/validation_lab/README.md](../../datasets/validation_lab/README.md) | |
+| Experiment registry and provenance | [datasets/validation_lab/README.md](https://github.com/Adlgr87/MASSIVE/blob/main/datasets/validation_lab/README.md) | |
 
 ---
 
