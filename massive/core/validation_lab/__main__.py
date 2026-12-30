@@ -1041,6 +1041,12 @@ def _mechanism_results(
         experiments_config.get("registry") if isinstance(experiments_config, Mapping) else None
     )
     registry_path = _resolve(REPO_ROOT, registry) if registry else None
+    provenance = (
+        experiments_config.get("provenance") if isinstance(experiments_config, Mapping) else None
+    )
+    if not provenance:
+        raise ValueError("experiments.provenance is required")
+    provenance_path = _resolve(REPO_ROOT, provenance)
     min_experiments = (
         experiments_config.get("min_experiments", 10)
         if isinstance(experiments_config, Mapping)
@@ -1076,6 +1082,8 @@ def _mechanism_results(
         "experiment_registry": experiments_config,
         "registry": registry_path,
         "registry_path": registry_path,
+        "provenance": provenance_path,
+        "provenance_path": provenance_path,
         "path": registry_path,
         "min_experiments": min_experiments,
         "min_sign_accuracy": min_sign_accuracy,

@@ -1811,10 +1811,226 @@ def _load_registry(path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return rows, provenance
 
 
+def _registry_numbers_match(left: Any, right: Any) -> bool:
+    try:
+        return math.isclose(float(left), float(right), rel_tol=1e-12, abs_tol=1e-12)
+    except (TypeError, ValueError):
+        return False
+
+
+def evaluate_experiment_provenance(
+    path: str | Path,
+    registry_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Audit curated experiment provenance and optionally bind it to a registry."""
+
+    provenance_path = Path(path)
+    base: dict[str, Any] = {
+        "path": str(provenance_path),
+        "sha256": None,
+        "format": "json",
+        "registry_path": str(registry_path) if registry_path is not None else None,
+    }
+    try:
+        raw = provenance_path.read_bytes()
+        payload = json.loads(raw.decode("utf-8-sig"), parse_constant=_reject_json_constant)
+        base["sha256"] = hashlib.sha256(raw).hexdigest()
+    except Exception as exc:
+        return _verdict(
+            "BLOCKED",
+            f"Experiment provenance could not be loaded: {exc}",
+            **base,
+            errors=[str(exc)],
+            metrics={"n_sources": 0, "n_experiments": 0},
+        )
+
+    errors: list[str] = []
+    if not isinstance(payload, Mapping):
+        return _verdict(
+            "BLOCKED",
+            "Experiment provenance must be a JSON object",
+            **base,
+            errors=["provenance root must be an object"],
+            metrics={"n_sources": 0, "n_experiments": 0},
+        )
+
+    required_top = {"schema_version", "registry", "sources", "experiments"}
+    missing_top = sorted(required_top - set(payload))
+    if missing_top:
+        errors.append("missing top-level fields: " + ", ".join(missing_top))
+    sources = payload.get("sources")
+    experiments = payload.get("experiments")
+    if not isinstance(sources, Mapping) or not sources:
+        errors.append("sources must be a non-empty object")
+        sources = {}
+    if not isinstance(experiments, Mapping) or not experiments:
+        errors.append("experiments must be a non-empty object")
+        experiments = {}
+
+    source_fields = ("citation", "doi_or_url", "license", "license_evidence")
+    for source_id, source in sorted(sources.items()):
+        if not isinstance(source, Mapping):
+            errors.append(f"source {source_id!r} must be an object")
+            continue
+        missing = [field for field in source_fields if field not in source]
+        if missing:
+            errors.append(f"source {source_id!r} is missing: {', '.join(missing)}")
+            continue
+        for field in source_fields:
+            value = source.get(field)
+            if not isinstance(value, str) or _is_placeholder_metadata(value):
+                errors.append(f"source {source_id!r} has placeholder {field}")
+        if _verifiable_reference({"doi_or_url": source.get("doi_or_url")}) is None:
+            errors.append(f"source {source_id!r} has no verifiable DOI/HTTP(S) locator")
+
+    experiment_fields = (
+        "source_id",
+        "design",
+        "control",
+        "treatment",
+        "outcome",
+        "effect_size_metric",
+        "evidence_location",
+        "evidence",
+        "sample_size_notes",
+        "extraction_notes",
+        "extracted_values",
+    )
+    for experiment_id, experiment in sorted(experiments.items()):
+        if not isinstance(experiment, Mapping):
+            errors.append(f"experiment {experiment_id!r} must be an object")
+            continue
+        missing = [field for field in experiment_fields if field not in experiment]
+        if missing:
+            errors.append(f"experiment {experiment_id!r} is missing: {', '.join(missing)}")
+            continue
+        source_id = experiment.get("source_id")
+        if source_id not in sources:
+            errors.append(f"experiment {experiment_id!r} references unknown source {source_id!r}")
+        for field in experiment_fields:
+            if field in {"source_id", "extracted_values"}:
+                continue
+            value = experiment.get(field)
+            if not isinstance(value, str) or _is_placeholder_metadata(value):
+                errors.append(f"experiment {experiment_id!r} has placeholder {field}")
+        extracted = experiment.get("extracted_values")
+        if not isinstance(extracted, Mapping):
+            errors.append(f"experiment {experiment_id!r} extracted_values must be an object")
+            continue
+        required_values = (
+            "control_mean",
+            "treatment_mean",
+            "n_control",
+            "n_treatment",
+            "effect_size",
+            "sample_size",
+        )
+        missing_values = [field for field in required_values if field not in extracted]
+        if missing_values:
+            errors.append(
+                f"experiment {experiment_id!r} extracted_values is missing: "
+                + ", ".join(missing_values)
+            )
+
+    registry_rows: list[dict[str, Any]] = []
+    registry_hash: str | None = None
+    if registry_path is not None:
+        try:
+            registry_rows, registry_provenance = _load_registry(Path(registry_path))
+            registry_hash = registry_provenance.get("sha256")
+            base["registry_sha256"] = registry_hash
+        except Exception as exc:
+            errors.append(f"registry could not be loaded for provenance binding: {exc}")
+
+    if registry_rows:
+        by_id: dict[str, dict[str, Any]] = {}
+        for index, row in enumerate(registry_rows, start=1):
+            if not isinstance(row, Mapping):
+                errors.append(f"registry row {index} must be an object")
+                continue
+            experiment_id = str(row.get("experiment_id", "")).strip()
+            if not experiment_id:
+                errors.append(f"registry row {index} has no experiment_id")
+                continue
+            if experiment_id in by_id:
+                errors.append(f"duplicate registry experiment_id {experiment_id!r}")
+                continue
+            by_id[experiment_id] = row
+        provenance_ids = {str(key) for key in experiments}
+        registry_ids = set(by_id)
+        for experiment_id in sorted(registry_ids - provenance_ids):
+            errors.append(f"registry experiment {experiment_id!r} has no provenance entry")
+        for experiment_id in sorted(provenance_ids - registry_ids):
+            errors.append(f"provenance experiment {experiment_id!r} has no registry row")
+        for experiment_id in sorted(registry_ids & provenance_ids):
+            row = by_id[experiment_id]
+            experiment = experiments.get(experiment_id)
+            if not isinstance(experiment, Mapping):
+                continue
+            source = sources.get(experiment.get("source_id"), {})
+            if not isinstance(source, Mapping):
+                continue
+            if str(row.get("license", "")).strip() != str(source.get("license", "")).strip():
+                errors.append(f"experiment {experiment_id!r} license disagrees with provenance")
+            if str(row.get("provenance_id", "")).strip() != experiment_id:
+                errors.append(
+                    f"experiment {experiment_id!r} provenance_id disagrees with provenance"
+                )
+            if (
+                str(row.get("effect_size_metric", "")).strip()
+                != str(experiment.get("effect_size_metric", "")).strip()
+            ):
+                errors.append(
+                    f"experiment {experiment_id!r} effect_size_metric disagrees with provenance"
+                )
+            row_reference = str(row.get("doi_or_url", "")).strip()
+            source_reference = str(source.get("doi_or_url", "")).strip()
+            if row_reference != source_reference:
+                errors.append(f"experiment {experiment_id!r} locator disagrees with provenance")
+            extracted = experiment.get("extracted_values", {})
+            if not isinstance(extracted, Mapping):
+                continue
+            for field in (
+                "control_mean",
+                "treatment_mean",
+                "n_control",
+                "n_treatment",
+                "effect_size",
+                "sample_size",
+            ):
+                if field not in extracted or not _registry_numbers_match(
+                    row.get(field), extracted[field]
+                ):
+                    errors.append(f"experiment {experiment_id!r} {field} disagrees with provenance")
+
+    metrics = {
+        "n_sources": len(sources),
+        "n_experiments": len(experiments),
+        "n_registry_rows": len(registry_rows),
+        "n_errors": len(errors),
+    }
+    if errors:
+        return _verdict(
+            "BLOCKED",
+            f"Experiment provenance audit failed with {len(errors)} error(s)",
+            **base,
+            errors=errors,
+            metrics=metrics,
+        )
+    return _verdict(
+        "PASS",
+        "Experiment provenance is complete and bound to the registry",
+        **base,
+        errors=[],
+        metrics=metrics,
+    )
+
+
 def evaluate_experiment_registry(
     path: str | Path,
     min_experiments: int = 10,
     min_sign_accuracy: float = 0.7,
+    provenance_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Audit a CSV/JSON experiment registry without inventing missing evidence.
 
@@ -1833,7 +2049,10 @@ def evaluate_experiment_registry(
 
     Rows labelled synthetic/test-only are reported separately and never satisfy
     the real-evidence gate.  Fewer than ``min_experiments`` real rows, no real
-    sources, an empty registry, or malformed input returns BLOCKED.
+    sources, an empty registry, malformed input, or a failed optional
+    ``provenance_path`` audit returns BLOCKED.  When supplied, provenance must
+    cover every registry row and reproduce its locator, license, means, counts,
+    effect size, and sample size.
     """
     minimum = _integer(min_experiments, "min_experiments", 1)
     accuracy_threshold = _finite_float(min_sign_accuracy, "min_sign_accuracy")
@@ -1844,6 +2063,13 @@ def evaluate_experiment_registry(
         "min_experiments": minimum,
         "min_sign_accuracy": accuracy_threshold,
     }
+    provenance_audit = (
+        evaluate_experiment_provenance(provenance_path, registry_path=registry_path)
+        if provenance_path is not None
+        else None
+    )
+    if provenance_audit is not None:
+        base["provenance_audit"] = provenance_audit
     try:
         rows, provenance = _load_registry(registry_path)
     except Exception as exc:
@@ -2002,6 +2228,8 @@ def evaluate_experiment_registry(
                     "reference_verified_online": False,
                     "declared_status": str(row["status"]).strip(),
                     "effect_size": effect_size,
+                    "effect_size_metric": str(row.get("effect_size_metric", "")).strip(),
+                    "provenance_id": str(row.get("provenance_id", "")).strip(),
                     "sample_size": sample_size,
                     "source_kind": (
                         "synthetic_or_test_only" if synthetic else "registry_declared_real"
@@ -2026,6 +2254,8 @@ def evaluate_experiment_registry(
     synthetic_sign_accuracy = accuracy(synthetic_rows)
     real_g = [float(row["effect_size"]) for row in real]
     real_hedges_g = [float(row["hedges_g"]) for row in real if row["hedges_g"] is not None]
+    effect_size_metrics = Counter(row["effect_size_metric"] or "unspecified" for row in real)
+    homogeneous_effects = bool(real) and all(row["effect_size_metric"] for row in real) and len(effect_size_metrics) == 1
     metrics = {
         "n_experiments": len(valid),
         "n_real_experiments": len(real),
@@ -2036,8 +2266,13 @@ def evaluate_experiment_registry(
         "sign_accuracy": sign_accuracy,
         "real_sign_accuracy": real_sign_accuracy,
         "synthetic_sign_accuracy": synthetic_sign_accuracy,
-        "mean_effect_size": float(np.mean(real_g)) if real_g else None,
-        "mean_hedges_g": float(np.mean(real_hedges_g)) if real_hedges_g else None,
+        "mean_effect_size": float(np.mean(real_g)) if real_g and homogeneous_effects else None,
+        "mean_hedges_g": (
+            float(np.mean(real_hedges_g)) if real_hedges_g and homogeneous_effects else None
+        ),
+        "effect_size_metrics": dict(sorted(effect_size_metrics.items())),
+        "n_effect_size_metrics": len(effect_size_metrics),
+        "pooled_effect_size_reported": bool(real_g) and homogeneous_effects,
         "n_real_effect_sizes": len(real_g),
         "min_experiments": minimum,
         "min_sign_accuracy": accuracy_threshold,
@@ -2046,6 +2281,10 @@ def evaluate_experiment_registry(
         "Real evidence requires declared real status, non-placeholder source/license metadata, a structurally valid DOI/URL, numeric effect_size and positive sample_size; locators were not independently resolved.",
         "Synthetic/test-only rows are reported separately and cannot satisfy the real-experiment gate.",
     ]
+    if len(effect_size_metrics) > 1:
+        limitations.append(
+            "Effect-size metrics are heterogeneous; no pooled mean effect size is reported."
+        )
     if any(row["variance_assumption"] == "bernoulli_from_means" for row in valid):
         limitations.append(
             "Some Hedges g/CI values use an explicitly labelled Bernoulli variance derived from bounded means."
@@ -2076,6 +2315,10 @@ def evaluate_experiment_registry(
             f"Real experiment sign accuracy {real_sign_accuracy:.3f} meets "
             f"the required {accuracy_threshold:.3f}"
         )
+    if provenance_audit is not None and provenance_audit["status"] != "PASS":
+        status = "BLOCKED"
+        reason = "Experiment provenance audit failed; registry evidence is not fully traceable"
+        limitations.append("Provenance errors: " + "; ".join(provenance_audit.get("errors", [])))
     if invalid:
         limitations.append(f"{len(invalid)} malformed or duplicate registry rows were excluded.")
     return _verdict(
@@ -2095,4 +2338,5 @@ __all__ = [
     "quantization_dead_zone_probe",
     "assimilation_robustness",
     "evaluate_experiment_registry",
+    "evaluate_experiment_provenance",
 ]
