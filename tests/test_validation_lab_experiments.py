@@ -107,6 +107,10 @@ def test_provenance_covers_every_registry_row_and_source() -> None:
         "economic_interest",
         "identity_anchor",
     }
+    assert all(
+        isinstance(item.get("reason"), str) and item["reason"].strip()
+        for item in payload["uncovered_phenomena"]
+    )
 
 
 def test_tampered_effect_size_blocks_registry(tmp_path: Path) -> None:
