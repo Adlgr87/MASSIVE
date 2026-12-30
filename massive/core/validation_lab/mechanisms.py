@@ -1929,6 +1929,9 @@ def evaluate_experiment_provenance(
     if registry_rows:
         by_id: dict[str, dict[str, Any]] = {}
         for index, row in enumerate(registry_rows, start=1):
+            if not isinstance(row, Mapping):
+                errors.append(f"registry row {index} must be an object")
+                continue
             experiment_id = str(row.get("experiment_id", "")).strip()
             if not experiment_id:
                 errors.append(f"registry row {index} has no experiment_id")
