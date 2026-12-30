@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # =============================================================================
 # Dockerfile — MASSIVE UIL (multi-stage: wheels + frontend build + runtime)
 #   Stage 1  builder-py    — pre-build python wheels (torch, torchdiffeq, …)
@@ -55,24 +56,24 @@ RUN apt-get update \
 # Non-root user for app processes
 RUN adduser --disabled-password --gecos "" appuser
 
-# Install python deps from wheels built in Stage 1 (no network at runtime).
-# Also install the package itself so console_scripts (`massive-cli`) and the
-# `backend`/`massive_core`/`services` namespaces resolve in the container.
-COPY --from=builder-py /wheels /wheels
+# Install python deps from the builder wheel cache without copying the
+# multi-GB wheel directory into a permanent image layer. Also install the
+# package itself so console_scripts (`massive-cli`) and the `backend`/
+# `massive_core`/`services` namespaces resolve in the container.
 COPY requirements.txt /app/requirements.txt
-RUN python -m pip install --upgrade pip setuptools \
-    && pip install --no-index --find-links /wheels -r /app/requirements.txt \
-    && pip install --no-cache-dir "uvicorn[standard]"
+RUN --mount=type=bind,from=builder-py,source=/wheels,target=/wheels \
+    python -m pip install --upgrade pip setuptools \
+    && pip install --no-index --find-links=/wheels -r /app/requirements.txt
 
 # Frontend static files -> served by nginx
 COPY --from=builder-fe /src/dist /usr/share/nginx/html
 # nginx runtime config
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 # App sources (chown to appuser)
 COPY . /app
-RUN pip install --no-deps -e /app \
+RUN pip install --no-deps --no-build-isolation -e /app \
     && chown -R appuser:appuser /app /usr/share/nginx/html /var/log/nginx
 
 # Grant nginx (running as appuser via supervisord) the right to bind :80
@@ -85,6 +86,6 @@ USER appuser
 EXPOSE 80 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-    CMD curl -f http://127.0.0.1:8000/health || exit 1
+    CMD curl -f http://127.0.0.1:80/health || exit 1
 
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

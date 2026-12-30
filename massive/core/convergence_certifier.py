@@ -86,11 +86,10 @@ except ImportError:  # pragma: no cover — fallback when energy_engine not impo
 
 
 try:
-    from massive.core.empirical_config import (
-        MASSIVE_RUNTIME_PARAMS,
-        get_runtime_params,
-    )
+    from massive.core.empirical_config import MASSIVE_RUNTIME_PARAMS as _EMPIRICAL_RUNTIME_PARAMS
+    from massive.core.empirical_config import get_runtime_params
 
+    MASSIVE_RUNTIME_PARAMS = _EMPIRICAL_RUNTIME_PARAMS
     _EMPIRICAL_AVAILABLE: bool = True
 except ImportError:  # pragma: no cover
     _EMPIRICAL_AVAILABLE = False
@@ -380,7 +379,7 @@ def certify_strategy(
     if isinstance(initial_state, dict):
         opinions = np.array([float(initial_state.get("opinion", 0.0))], dtype=np.float64)
     elif np.isscalar(initial_state):
-        opinions = np.array([float(cast(float, initial_state))], dtype=np.float64)
+        opinions = np.array([float(np.asarray(initial_state).item())], dtype=np.float64)
     else:
         opinions = np.atleast_1d(np.asarray(initial_state, dtype=np.float64))
 
@@ -564,14 +563,14 @@ class DeterministicPlanner:
         if isinstance(initial_state, dict):
             init_arr = np.array([float(initial_state.get("opinion", 0.0))])
         elif np.isscalar(initial_state):
-            init_arr = np.array([float(cast(float, initial_state))])
+            init_arr = np.array([float(np.asarray(initial_state).item())])
         else:
             init_arr = np.asarray(initial_state, dtype=np.float64)
 
         if isinstance(goal_state, dict):
             goal_arr = np.array([float(goal_state.get("opinion", 0.0))])
         elif np.isscalar(goal_state):
-            goal_arr = np.array([float(cast(float, goal_state))])
+            goal_arr = np.array([float(np.asarray(goal_state).item())])
         else:
             goal_arr = np.asarray(goal_state, dtype=np.float64)
 

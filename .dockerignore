@@ -40,6 +40,7 @@ experiments/
 logs/
 
 # Reports (CI/LLM outputs are generated at runtime)
+artifacts/
 reports/validation/ci/
 reports/validation/llm_run/
 

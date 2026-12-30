@@ -317,9 +317,9 @@ class ABCCalibrator:
         if len(posterior) == 0:
             # Fall back: accept the best 10 % of particles
             n_fallback = max(n_samples // 10, 5)
-            idx = np.argsort(distances)[:n_fallback]
-            posterior = prior_samples[idx]
-            posterior_dist = distances[idx]
+            fallback_idx = np.argsort(distances)[:n_fallback]
+            posterior = prior_samples[fallback_idx]
+            posterior_dist = distances[fallback_idx]
 
         # ── Rounds 1 … n_rounds-1: perturb + resample + re-simulate ─────────
         for r in range(1, n_rounds):
@@ -339,8 +339,8 @@ class ABCCalibrator:
                         # Weight by inverse distance (closer = higher weight)
                         w = 1.0 / (posterior_dist + 1e-8)
                     w = w / w.sum()
-                    pick = rng_r.choice(len(posterior), p=w)
-                    base = posterior[pick].copy()
+                    sample_idx = rng_r.choice(len(posterior), p=w)
+                    base = posterior[sample_idx].copy()
                 else:
                     base = self.simulate_prior(1)[0]
 
@@ -597,7 +597,7 @@ class NeuralPosteriorEstimator:
         Raises:
             RuntimeError: If ``fit`` has not been called.
         """
-        if not self._fitted:
+        if not self._fitted or self._weights is None or self._means is None or self._stds is None:
             raise RuntimeError("Call fit() before sampling")
 
         weights, means, stds = self._weights, self._means, self._stds
@@ -622,7 +622,7 @@ class NeuralPosteriorEstimator:
         Returns:
             Array of shape ``(n_points,)`` with density values.
         """
-        if not self._fitted:
+        if not self._fitted or self._weights is None or self._means is None or self._stds is None:
             raise RuntimeError("Call fit() before evaluating density")
 
         points = np.asarray(points, dtype=np.float64)

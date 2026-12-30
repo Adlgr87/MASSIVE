@@ -475,7 +475,6 @@ def multi_potential_gradient(
     g_inc_info = gains.get((VAR_INCOME, VAR_INFO), 0.0)
     target_info = 0.5 + g_coop_info * coop + g_inc_info * (inc - 0.5)
     grad[:, COL_INFO] = 0.3 * (info - target_info)
-
     return grad
 
 

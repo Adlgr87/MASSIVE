@@ -1,0 +1,87 @@
+schema_version: 1
+project_description: Mathematical Architecture for Scalable Social Interactions and Virtual Engine
+seed: 42
+
+dataset:
+  root: datasets/real_cases
+  target_variable: polarization_index
+  train_fraction: 0.7
+  min_train: 4
+
+calibration:
+  n_agents: 40
+  n_samples: 96
+  n_rounds: 1
+  priors:
+    sigma: {mean: 0.1001, sd: 0.015, min: 0.01, max: 0.20}
+    epsilon: {mean: 0.2525, sd: 0.03, min: 0.20, max: 0.35}
+    lambda_social: {mean: 0.521, sd: 0.03, min: 0.0, max: 1.0}
+  synthetic:
+    enabled: true
+    n_steps: 12
+  distance_metric: rmse
+  distance_weights:
+    trajectory_rmse: 0.7
+    final_std_error: 0.3
+
+validation:
+  ensemble_size: 24
+  horizons: [1, 2, 3]
+  min_cases: 3
+  allow_synthetic: false
+  require_identifiability: true
+  thresholds:
+    max_mae_ratio_vs_persistence: 1.0
+    min_directional_accuracy: 0.55
+    max_wasserstein: 0.15
+    max_symmetric_kl: 0.30
+    max_dtw_rmse: 0.10
+    max_direction_error: 0.15
+    min_coverage_90: 0.85
+    max_ece: 0.05
+    max_interval_width: 0.50
+    max_paired_p_value: 0.05
+  ensemble_sampling: systematic
+  ensemble_strategy: posterior_mean
+  persistence_blend: 0.10
+  interval_calibration:
+    method: conformal
+    lower_offset: -0.06947932528201174
+    upper_offset: 0.06203511983349519
+
+mechanisms:
+  sensitivity:
+    n_trajectories: 8
+    grid_levels: 6
+  lod:
+    n_agents: 200
+    m_clusters: [10, 20, 50, 200]
+    steps: 20
+    n_seeds: 10
+    max_wasserstein: 0.05
+    min_sign_agreement: 0.90
+  quantization:
+    dt_values: [1.0, 0.1, 0.01, 0.001, 0.0001]
+  assimilation:
+    n_ensemble: 40
+    observation_variance: 0.0009
+    noise_std: 0.03
+    corrupt_fraction: 0.10
+
+transfer:
+  enabled: true
+  min_countries: 3
+  max_out_in_ratio: 2.0
+
+experiments:
+  registry: datasets/validation_lab/experiments.csv
+  provenance: datasets/validation_lab/provenance.json
+  min_experiments: 10
+  min_sign_accuracy: 0.70
+
+expert_review:
+  path: configs/validation_lab/expert_review.yaml
+  required: true
+
+report:
+  out: reports/validation_lab/run

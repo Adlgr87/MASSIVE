@@ -171,6 +171,17 @@ class ParamEntry(BaseModel):
                 raise ValueError(f"interval min ({v[0]}) must be <= max ({v[1]})")
         return self
 
+    def scalar_value(self) -> float:
+        """Return the calibrated scalar, rejecting interval-valued entries.
+
+        Raises:
+            ValueError: If this entry stores a ``[min, max]`` interval rather
+                than the scalar required by the calling physics routine.
+        """
+        if isinstance(self.value, list):
+            raise ValueError("scalar physics parameter cannot be an interval")
+        return float(self.value)
+
 
 class _SegmentSet(BaseModel):
     """Common shape: a ``mixed`` composite plus per-axis segment dicts."""
@@ -361,9 +372,9 @@ class PhysicsParams(BaseModel):
             Dict with ``cognitive_rigidity``, ``sigma_multiplier`` and
             ``hk_epsilon`` scalar floats for the requested segment.
         """
-        rigidity = scalar_value(self.langevin.drift.cognitive_rigidity.resolve(segment).value)
-        multiplier = scalar_value(self.langevin.sigma.segment_multiplier.resolve(segment).value)
-        epsilon = scalar_value(self.hk.epsilon.per_segment.resolve(segment).value)
+        rigidity = self.langevin.drift.cognitive_rigidity.resolve(segment).scalar_value()
+        multiplier = self.langevin.sigma.segment_multiplier.resolve(segment).scalar_value()
+        epsilon = self.hk.epsilon.per_segment.resolve(segment).scalar_value()
         return {
             "cognitive_rigidity": rigidity,
             "sigma_multiplier": multiplier,

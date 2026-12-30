@@ -42,6 +42,25 @@ def _install_libtmux_stub() -> None:
 _install_libtmux_stub()
 
 
+@pytest.fixture(autouse=True)
+def isolate_mutable_research_artifacts(tmp_path, monkeypatch):
+    """Keep tests from rewriting tracked preregistration/provenance fixtures."""
+    import ground_truth._seals as seals
+    import massive.core.backtesting as backtesting
+    import massive.core.data_provenance as provenance
+
+    prereg_dir = tmp_path / "pre_registration"
+    prereg_dir.mkdir()
+    monkeypatch.setattr(backtesting, "_PREREG_DIR", prereg_dir)
+    monkeypatch.setattr(provenance, "_REGISTRY_PATH", tmp_path / "_provenance_registry.json")
+    provenance._reset_registry_cache()
+
+    splits_path = tmp_path / "splits.json"
+    splits_path.write_bytes(seals.SPLITS_PATH.read_bytes())
+    monkeypatch.setattr(seals, "SPLITS_PATH", splits_path)
+    monkeypatch.setattr(sys.modules["ground_truth"], "SPLITS_PATH", splits_path)
+
+
 def pytest_load_initial_conftests(early_config, parser, args):
     """Disable the libtmux pytest plugin before it auto-loads.
 

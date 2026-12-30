@@ -21,6 +21,8 @@ import json
 
 import pandas as pd
 
+import ground_truth._seals as seals
+
 try:
     import pyarrow.parquet as pq
 
@@ -36,7 +38,6 @@ from ground_truth import (
     MICRODATA_PATH,
     NETWORK_PATH,
     PROVENANCE_PATH,
-    SPLITS_PATH,
     SPLITS_SEED,
     HistoricalTestSealedError,
     derive_unlock_key,
@@ -70,7 +71,7 @@ def network_metrics() -> dict:
 @pytest.fixture(scope="module")
 def splits() -> dict:
     """Load the sealed splits definition."""
-    with open(SPLITS_PATH, encoding="utf-8") as f:
+    with open(seals.SPLITS_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -394,7 +395,7 @@ class TestSealedSplits:
     """Verify split determinism and sealing."""
 
     def test_splits_file_exists(self):
-        assert SPLITS_PATH.exists()
+        assert seals.SPLITS_PATH.exists()
 
     def test_splits_version(self, splits: dict):
         assert "version" in splits
@@ -632,21 +633,13 @@ class TestModuleAPI:
         assert len(events) == 12
 
     def test_seal_splits_idempotent(self):
-        """Re-sealing an unchanged payload must not move the seal or its date.
-
-        This is the property that makes a pre-registration seal evidence: the
-        ``sealed_at`` timestamp is what proves the thresholds were locked before
-        the data was seen. If re-sealing bumped it, the seal would only ever
-        prove "when the code last ran".
-        """
-        import ground_truth._seals as seals_mod
-
+        """Re-sealing an unchanged payload must preserve its hash and date."""
         seal_splits()
-        with open(seals_mod.SPLITS_PATH) as f:
+        with open(seals.SPLITS_PATH) as f:
             first = json.load(f)["seal"]
 
         seal_splits()
-        with open(seals_mod.SPLITS_PATH) as f:
+        with open(seals.SPLITS_PATH) as f:
             second = json.load(f)["seal"]
 
         assert first["seal_hash"] == second["seal_hash"]
