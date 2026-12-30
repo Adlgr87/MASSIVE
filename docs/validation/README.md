@@ -15,6 +15,7 @@
 | Data sourcing plan | [DATA_SOURCES.md](DATA_SOURCES.md) | |
 | Agent team prompt | [PROMPT_CALIBRACION_EQUIPO_AGENTES.md](PROMPT_CALIBRACION_EQUIPO_AGENTES.md) ||
 | Validation Lab | [VALIDATION_LAB.md](VALIDATION_LAB.md) | [VALIDATION_LAB_ES.md](VALIDATION_LAB_ES.md) |
+| Experiment registry and provenance | [../../datasets/validation_lab/README.md](../../datasets/validation_lab/README.md) | |
 
 ---
 
@@ -70,3 +71,9 @@ Results are saved to `reports/`:
 > Existen solo para verificar que el pipeline funciona. No se pueden derivar afirmaciones científicas de ellas.  
 > La validación PVU real requiere **N ≥ 10 casos del mundo real independientes** (ver PVU § 2.1).  
 > Los 12 casos históricos de `datasets/real_cases/` aportan 169 observaciones reconstruidas, pero su independencia y procedencia aún requieren revisión; por sí solos no establecen garantía completa de validación PVU real.
+
+## Real experiment registry / Registro de experimentos reales
+
+> **EN:** `datasets/validation_lab/experiments.csv` contains 13 curated contrast-level experiments from six peer-reviewed papers. `datasets/validation_lab/provenance.json` records full citations, license evidence, source tables/passages, sample-size notes, and extraction decisions. The T4 gate is directional only and does not pool heterogeneous effect sizes.
+>
+> **ES:** `datasets/validation_lab/experiments.csv` contiene 13 experimentos de contraste curados de seis artículos revisados por pares. `datasets/validation_lab/provenance.json` registra citas completas, evidencia de licencia, tablas/pasajes fuente, notas de tamaño muestral y decisiones de extracción. El gate T4 es solo direccional y no agrega tamaños de efecto heterogéneos.
