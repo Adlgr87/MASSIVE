@@ -1028,7 +1028,9 @@ def _mechanism_results(
     provenance = (
         experiments_config.get("provenance") if isinstance(experiments_config, Mapping) else None
     )
-    provenance_path = _resolve(REPO_ROOT, provenance) if provenance else None
+    if not provenance:
+        raise ValueError("experiments.provenance is required")
+    provenance_path = _resolve(REPO_ROOT, provenance)
     min_experiments = (
         experiments_config.get("min_experiments", 10)
         if isinstance(experiments_config, Mapping)
