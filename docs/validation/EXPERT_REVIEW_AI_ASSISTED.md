@@ -84,8 +84,8 @@ El gate de revisión experta ahora:
 - exige al menos dos revisores distintos del roster por fenómeno, con clasificación y evidencia válidas;
 - calcula el acuerdo solo sobre fenómenos requeridos y contrasta el escalar declarado;
 - impide que fenómenos extra unánimes diluyan un fenómeno requerido disputado;
-- valida que el artefacto repositorio tenga seis fenómenos, dos revisiones independientes por fenómeno, evidencia DOI/HTTP y limitaciones;
-- solo permite `expected_classification` no nulo cuando ambas revisiones coinciden con confianza alta.
+- el paquete de validación (gate y pruebas de integridad) valida que el artefacto repositorio tenga seis fenómenos, dos revisiones independientes por fenómeno, evidencia DOI/HTTP y limitaciones;
+- las pruebas de integridad solo permiten `expected_classification` cuando ambas revisiones coinciden con confianza alta; el gate calcula el acuerdo, pero no valida `confidence`;
 
 ## Qué queda para el owner
 
