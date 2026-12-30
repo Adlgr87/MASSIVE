@@ -1,73 +1,627 @@
 schema_version: 1
 review_id: validation-lab-expert-review
 status: draft
+review_type: ai_assisted_literature_review
+human_signoff: false
+signoff:
+  status: pending_human_expert
+  required_role: domain_expert
+  notes: AI-assisted literature review only; human expert approval is required before T7 can pass.
 domain: opinion dynamics and social simulation
-reviewers: []
-inter_rater_agreement: null
+reviewers:
+- id: ai-reviewer-a
+  name: Independent AI Reviewer A
+  reviewer_type: ai
+  human: false
+- id: ai-reviewer-b
+  name: Independent AI Reviewer B
+  reviewer_type: ai
+  human: false
+inter_rater_agreement: 1.0
 adjudication_complete: false
+required_phenomena:
+- spiral_of_silence
+- institutional_distrust
+- influencer_vs_peer
+- economic_interest
+- identity_anchor
+- strategic_voting
 phenomena:
-  - id: spiral_of_silence
-    description: Preference under social pressure and hiding true opinions
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-  - id: institutional_distrust
-    description: Institutional distrust modulates authority and media weight
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-  - id: influencer_vs_peer
-    description: High-degree influencer influence versus peer influence
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-  - id: economic_interest
-    description: Opinions follow direct economic interest rather than friends
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-  - id: identity_anchor
-    description: Opinion as tribal signal resistant to evidence
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-  - id: strategic_voting
-    description: Strategic abstention and reaction to published predictions
-    expected_classification: null
-    reviews:
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
-      - reviewer: null
-        classification: unreviewed
-        evidence: []
+- id: spiral_of_silence
+  description: Preference under social pressure and hiding true opinions
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has one scalar opinion per agent and updates it through a bounded-confidence
+      neighbor mean, a symmetric double-well landscape, and Gaussian noise. It has no private-versus-expressed
+      opinion split, perceived opinion-climate state, willingness-to-speak variable, or social-sanction
+      rule. lambda_social can create conformity-like movement, but it cannot represent hiding a true opinion
+      while publicly conforming, which is central to the phenomenon.
+    evidence:
+    - title: The Spiral of Silence a Theory of Public Opinion
+      authors: Elisabeth Noelle-Neumann
+      year: 1974
+      doi_or_url: https://doi.org/10.1111/j.1460-2466.1974.tb00367.x
+      supported_claim: The theory proposes that fear of social isolation leads individuals to monitor
+        the opinion climate, suppress views perceived as minority, and express majority-congruent views,
+        producing a self-reinforcing spiral of public opinion.
+      source_limitations: Primarily a theoretical article drawing heavily on conformity research; it does
+        not establish that silencing is universal or large in every context.
+    - title: 'Perceived Support for One''s Opinions and Willingness to Speak Out: A Meta-Analysis of Survey
+        Studies on the "Spiral of Silence"'
+      authors: Carroll J. Glynn; Andrew F. Hayes; James Shanahan
+      year: 1997
+      doi_or_url: https://doi.org/10.1086/297808
+      supported_claim: A meta-analysis of survey studies found a very small but statistically significant
+        positive relationship between perceived support for one's opinion and willingness to speak out;
+        tested moderators were not significant, although observed correlations were heterogeneous.
+      source_limitations: Relies on survey and self-report measures; perceived support is not identical
+        to actual social pressure, and the average effect is small.
+    - title: 'The “Spiral of Silence” Revisited: A Meta-Analysis on the Relationship Between Perceptions
+        of Opinion Support and Political Opinion Expression'
+      authors: Jörg Matthes; Johannes Knoll; Christian von Sikorski
+      year: 2018
+      doi_or_url: https://doi.org/10.1177/0093650217745429
+      supported_claim: Across 66 studies and more than 27,000 participants, perceived opinion climate
+        was positively related to opinion expression (r = .10); the strongest silencing effect appeared
+        for discussions with family, friends, or neighbors about obtrusive issues (r = .34).
+      source_limitations: The average association is modest, the meta-analysis mixes designs and contexts,
+        and it does not directly observe divergence between privately held and publicly expressed opinions.
+    limitations:
+    - Much of the literature measures willingness to speak rather than the difference between true and
+      expressed opinion.
+    - Effects are context-dependent and often small; fear of isolation is not the only determinant of
+      expression.
+    - The compact model's single continuous opinion variable cannot identify belief concealment or public
+      endorsement.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has only one observed opinion per agent. Its epsilon mask changes which
+      opinions enter a neighbor mean, but it cannot represent a true opinion that is hidden and a separate
+      public expression that is suppressed. Modeling the phenomenon requires at least private/public opinion
+      states and a willingness-to-speak or expression rule; sigma, epsilon, lambda_social, and the attractors
+      cannot supply those state variables or behavioral rules.
+    evidence:
+    - title: 'The Spiral of Silence: A Theory of Public Opinion'
+      authors: Elisabeth Noelle-Neumann
+      year: 1974
+      doi_or_url: https://doi.org/10.1111/j.1460-2466.1974.tb00367.x
+      supported_claim: The foundational account links fear of isolation to monitoring the apparent opinion
+        climate and suppressing public expression when one's view is perceived as losing ground; expressed
+        opinion then feeds back into the perceived climate.
+      source_limitations: Foundational theoretical article; it does not by itself establish a stable causal
+        effect size or a ready-made opinion-update law.
+    - title: 'The “Spiral of Silence” Revisited: A Meta-Analysis on the Relationship Between Perceptions
+        of Opinion Support and Political Opinion Expression'
+      authors: Jörg Matthes; Johannes Knoll; Christian von Sikorski
+      year: 2018
+      doi_or_url: https://doi.org/10.1177/0093650217745429
+      supported_claim: A meta-analysis of 66 studies with more than 27,000 participants found a positive
+        but small average relationship between perceived opinion climate and opinion expression (r = .10),
+        with a larger silencing association for discussion with family, friends, or neighbors about obtrusive
+        issues (r = .34).
+      source_limitations: The average association is small; many included studies are correlational or
+        self-report based and measure expression rather than concealed private belief.
+    limitations:
+    - Perceived opinion climate and willingness to speak are not identical to hidden true opinion; the
+      literature does not provide a universally accepted expression rule.
+    - Effect sizes vary by issue, culture, and communication setting, so a single global expression parameter
+      may be inadequate.
+    - A new module would need validation targets for public expression and private-public divergence,
+      not only aggregate opinion distributions.
+- id: institutional_distrust
+  description: Institutional distrust modulates authority and media weight
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model contains no institution or media agents, no agent-specific trust or source-credibility
+      state, and no credibility-weighted influence channel. Its scalar lambda_social applies the same
+      neighbor-mean force to every agent, so it cannot make distrustful agents discount authority or media
+      while shifting weight toward peers or partisan cues. A temporary radial intervention can force opinions,
+      but it cannot implement distrust-modulated source weighting.
+    evidence:
+    - title: The Role of Media Distrust in Partisan Voting
+      authors: Jonathan McDonald Ladd
+      year: 2010
+      doi_or_url: https://doi.org/10.1007/s11109-010-9123-z
+      supported_claim: An analysis of the 2004 US presidential election found that media distrust led
+        voters to discount campaign news and rely more heavily on partisan predispositions as cues.
+      source_limitations: Observational evidence from one US election; the outcome is voting behavior
+        rather than a continuous opinion-update process.
+    - title: '“I’m Not Sure What to Believe”: Media Distrust and Opinion Formation during the COVID-19
+        Pandemic'
+      authors: Stephanie Ternullo
+      year: 2022
+      doi_or_url: https://doi.org/10.1017/S000305542200003X
+      supported_claim: Four rounds of interviews with 86 Midwesterners showed that universal distrust
+        in media could make it difficult to adjudicate conflicting interpretations and form confident
+        opinions, especially among respondents with low political knowledge.
+      source_limitations: Qualitative, regionally and demographically restricted sample collected during
+        the COVID-19 pandemic; mechanisms may not generalize to all institutions or issues.
+    - title: 'On the Limits of Framing Effects: Who Can Frame?'
+      authors: James N. Druckman
+      year: 2001
+      doi_or_url: https://doi.org/10.1111/0022-3816.00100
+      supported_claim: 'Two laboratory experiments found that perceived source credibility moderated framing
+        effects: frames attributed to a credible source could change opinion and the importance assigned
+        to considerations, whereas the same frames from a noncredible source did not.'
+      source_limitations: Laboratory stimuli and specific source contrasts; the study addresses framing
+        rather than dynamic trust in multiple institutions or media systems.
+    limitations:
+    - Media trust, government trust, and broader institutional trust are empirically related but distinct
+      constructs.
+    - Evidence often concerns voting or opinion formation, not the ongoing weighting of authority inside
+      an agent-based dynamics model.
+    - Causal direction between trust and media use can run in both directions and remains context-dependent.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: lambda_social is a single uniform weight on the neighbor mean. The compact model has no
+      institution or media source, no agent-specific trust, and no source-specific influence weights,
+      so it cannot make an agent down-weight an authority while retaining peer influence. Representing
+      institutional distrust requires trust state plus institution/media source types or weighted source
+      channels.
+    evidence:
+    - title: Does Political Trust Matter? A Meta-analysis on the Consequences of Trust
+      authors: Daniel Devine
+      year: 2024
+      doi_or_url: https://doi.org/10.1007/s11109-024-09916-y
+      supported_claim: A meta-analysis of 61 studies and over 3.6 million observations found that political
+        trust is weakly to moderately related to outcomes including policy preferences, vote choice, turnout,
+        and compliance, supporting trust as a consequential moderator rather than a decorative attitude.
+      source_limitations: About 77% of the evidence is cross-sectional and 78% comes from Europe or North
+        America; the review does not estimate weights on institutional or media messages in an opinion
+        model.
+    - title: 'Incredibly Good Performance: An Experimental Study of Source and Level Effects on the Credibility
+        of Government'
+      authors: Oliver James; Gregg G. Van Ryzin
+      year: 2017
+      doi_or_url: https://doi.org/10.1177/0275074015580390
+      supported_claim: In an experiment with nearly 600 U.S. adults, credibility was lower for a politically
+        less attractive agency, and citizens were especially doubtful of good performance reported by
+        the government itself compared with an independent rating firm.
+      source_limitations: The outcome is perceived credibility of government performance information,
+        not media exposure or opinion updating; the U.S. online sample limits generalizability.
+    - title: 'The Persuasiveness of Source Credibility: A Critical Review of Five Decades'' Evidence'
+      authors: Chanthika Pornpitakpan
+      year: 2004
+      doi_or_url: https://doi.org/10.1111/j.1559-1816.2004.tb02547.x
+      supported_claim: The review finds that high-credibility sources are generally more persuasive than
+        low-credibility sources, while also showing that source credibility interacts with source, message,
+        channel, receiver, and destination variables.
+      source_limitations: The review spans persuasion and marketing contexts rather than political institutional
+        trust specifically, and it does not prescribe a single distrust-to-weight function.
+    limitations:
+    - Trust is relational and object-specific; one scalar institutional-distrust variable may be too coarse
+      for multiple authorities or media outlets.
+    - Most evidence concerns credibility, compliance, or policy preferences rather than a structural influence
+      weight in an opinion dynamic.
+    - Skeptical mistrust and cynical distrust can imply different source-selection behavior, so uniform
+      down-weighting may miss selective rejection or alternative-source seeking.
+- id: influencer_vs_peer
+  description: High-degree influencer influence versus peer influence
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: 'The compact model uses a global complete graph: every agent has the same degree and receives
+      the same symmetric neighbor-mean treatment. It has no directed or weighted topology, degree heterogeneity,
+      or influencer role, and lambda_social is only a scalar strength. High-degree influence versus peer
+      influence is therefore not representable without adding network structure and role- or degree-dependent
+      influence rules.'
+    evidence:
+    - title: 'Everyone''s an influencer: quantifying influence on twitter'
+      authors: Eytan Bakshy; Jake M. Hofman; Winter A. Mason; Duncan J. Watts
+      year: 2011
+      doi_or_url: https://doi.org/10.1145/1935826.1935845
+      supported_claim: Tracking 74 million diffusion events among 1.6 million Twitter users showed that
+        the largest cascades tended to come from previously influential, high-follower users, but predictions
+        of which particular user would generate a large cascade were unreliable; under many plausible
+        cost assumptions, ordinary influencers were more cost-effective.
+      source_limitations: Studies URL diffusion on a 2009 follower graph rather than political opinion
+        change; platform-specific and not a randomized persuasion experiment.
+    - title: Influentials, Networks, and Public Opinion Formation
+      authors: Duncan J. Watts; Peter Sheridan Dodds
+      year: 2007
+      doi_or_url: https://doi.org/10.1086/518527
+      supported_claim: Computer simulations found that, under most modeled conditions, large cascades
+        were driven by a critical mass of easily influenced individuals rather than exceptional influentials;
+        influentials were only modestly more important and mattered disproportionately under restricted
+        assumptions.
+      source_limitations: Simulation evidence rather than a direct field test; conclusions depend on assumed
+        network and influence mechanisms.
+    - title: Identification of influential spreaders in complex networks
+      authors: Maksim Kitsak; Lazaros K. Gallos; Shlomo Havlin; Fredrik Liljeros; Lev Muchnik; H. Eugene
+        Stanley; Hernán A. Makse
+      year: 2010
+      doi_or_url: https://doi.org/10.1038/nphys1746
+      supported_claim: Applying SIR and SIS spreading models to real network topologies showed that the
+        most efficient spreaders need not be the highest-degree or highest-betweenness nodes; core position
+        and distance between multiple spreaders can matter more.
+      source_limitations: Epidemic-style spreading on network data is an analogy for information diffusion,
+        not a direct study of continuous opinion dynamics.
+    limitations:
+    - Influencer status is defined variously by followers, activity, network position, or persuasive impact;
+      these are not interchangeable.
+    - The cited evidence spans diffusion, adoption, and epidemic-like spreading rather than a single opinion
+      mechanism.
+    - Degree alone is an inadequate proxy for influence in some network structures, so merely adding a
+      degree parameter would still be an incomplete model.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact neighbor mean is computed on a complete graph with equal weights for every
+      agent inside epsilon. No agent has higher degree or a distinguishable follower base, and lambda_social
+      only rescales the entire social term. High-degree influencer influence versus peer influence therefore
+      requires directed or weighted topology, degree information, and source-specific influence weights.
+    evidence:
+    - title: 'Measuring User Influence in Twitter: The Million Follower Fallacy'
+      authors: Meeyoung Cha; Hamed Haddadi; Fabrício Benevenuto; Krishna P. Gummadi
+      year: 2010
+      doi_or_url: https://doi.org/10.1609/icwsm.v4i1.14033
+      supported_claim: Analysis of Twitter data shows that high indegree does not necessarily imply influence
+        in retweets or mentions, and that topological popularity alone reveals little about a user's influence.
+      source_limitations: Observational Twitter evidence; retweets and mentions are proxies for information
+        influence, not causal political-opinion change.
+    - title: 'Everyone''s an Influencer: Quantifying Influence on Twitter'
+      authors: Eytan Bakshy; Jake M. Hofman; Winter A. Mason; Duncan J. Watts
+      year: 2011
+      doi_or_url: https://doi.org/10.1145/1935826.1935845
+      supported_claim: Tracking 74 million diffusion events among 1.6 million Twitter users, the study
+        finds that past influence and follower count predict large cascades only unreliably, and that
+        ordinary influencers can be more cost-effective than targeting a few top users.
+      source_limitations: A two-month observational window and URL diffusion outcome; reach and cascade
+        prediction are not equivalent to persuasion or opinion change.
+    - title: 'Creating Social Contagion Through Viral Product Design: A Randomized Trial of Peer Influence
+        in Networks'
+      authors: Sinan Aral; Dylan Walker
+      year: 2011
+      doi_or_url: https://doi.org/10.1287/mnsc.1110.1421
+      supported_claim: A randomized field experiment involving 1.4 million friends of 9,687 Facebook users
+        identifies causal peer-influence and social-contagion effects from viral product features.
+      source_limitations: The outcome is product adoption rather than political opinion, and the experiment
+        establishes peer contagion rather than a direct high-degree-versus-peer influence contrast.
+    limitations:
+    - Degree is not influence; high-visibility users can have large reach but weak engagement or persuasion.
+    - Existing empirical work centers on information diffusion and product adoption, not political opinion
+      dynamics.
+    - A new module must distinguish exposure/reach from persuasive weight and should not equate follower
+      count with opinion leadership.
+- id: economic_interest
+  description: Opinions follow direct economic interest rather than friends
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has no income, economic-security, material-interest, or policy-benefit
+      state and no economic-information channel competing with social influence. Its attractors are global
+      opinion landscape features, not agent-specific interests. Consequently, it cannot represent opinions
+      following direct economic interest rather than friends; doing so requires an economic-interest state
+      and an explicit rule for weighing economic against social cues.
+    evidence:
+    - title: The limited effect of economic self-interest on the political attitudes of the mass public
+      authors: David O. Sears; Carolyn L. Funk
+      year: 1990
+      doi_or_url: https://doi.org/10.1016/0090-5720(90)90030-B
+      supported_claim: A review of empirical research found that narrowly defined economic self-interest
+        usually had small or unreliable effects on mass political attitudes, with clearer effects when
+        material stakes were large and immediate, such as personal tax burdens.
+      source_limitations: A 1990 US-focused review using a restrictive short-to-medium-term material-self-interest
+        definition; it does not directly compare economic interest with friendship influence.
+    - title: Self‐Interest Is Often a Major Determinant of Issue Attitudes
+      authors: Jason Weeden; Robert Kurzban
+      year: 2017
+      doi_or_url: https://doi.org/10.1111/pops.12392
+      supported_claim: The authors argue that self-interest remains a major determinant of many issue
+        attitudes when concrete economic, social, and group-related interests are included, and that demographic
+        opinion patterns often plausibly reflect such interests.
+      source_limitations: A broad interpretive review rather than a direct causal test of economic interest
+        versus peer influence; its expanded definition of self-interest blurs the boundary with group
+        and identity effects.
+    - title: 'Economic Self-Interest and Americans’ Redistributive, Class, and Racial Attitudes: The Case
+        of Economic Insecurity'
+      authors: Cody R. Melcher
+      year: 2023
+      doi_or_url: https://doi.org/10.1007/s11109-021-09694-x
+      supported_claim: US survey analysis using regression and coarsened exact matching found that perceived
+        economic insecurity had a systematic and strong relationship with redistributive, class, and racial
+        attitudes, often rivaling or exceeding sociotropic and symbolic predictors.
+      source_limitations: Observational survey evidence; the author calls for experimental tests of causality,
+        and Crossref links a published correction to the article.
+    limitations:
+    - The literature conflicts over how large and general economic-self-interest effects are.
+    - Direct evidence comparing economic interest against friends or peer pressure is thinner than evidence
+      on each mechanism separately.
+    - Broad definitions of self-interest can include group benefits, making it difficult to separate economic
+      interest from identity or social conformity.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has no income, occupation, material payoff, or economic-interest state,
+      and its forces are limited to a symmetric opinion attractor, noise, and a peer mean. A direct economic-interest
+      mechanism therefore cannot be represented by tuning sigma, epsilon, lambda_social, or attractor
+      position; it requires per-agent economic state and an interest-based utility or force.
+    evidence:
+    - title: A Rational Theory of the Size of Government
+      authors: Allan H. Meltzer; Scott F. Richard
+      year: 1981
+      doi_or_url: https://doi.org/10.1086/261013
+      supported_claim: The formal model derives redistribution and government size from rational voters'
+        positions in the income distribution, with the decisive voter's income relative to mean income
+        driving the equilibrium tax share.
+      source_limitations: A general-equilibrium model of redistribution and government size, not a direct
+        empirical test of individual opinion formation.
+    - title: 'Preferences for Redistribution: An Empirical Analysis over 33 Countries'
+      authors: Elvire Guillaud
+      year: 2013
+      doi_or_url: https://doi.org/10.1007/s10888-011-9205-0
+      supported_claim: Cross-national survey analysis finds that labor-market position and family income
+        outweigh the other included factors in shaping preferences for redistribution.
+      source_limitations: Cross-sectional evidence about redistribution preferences; it does not compare
+        economic interest directly with friends' opinions or establish a general opinion-update rule.
+    - title: 'Sociotropic Politics: The American Case'
+      authors: Donald R. Kinder; D. Roderick Kiewiet
+      year: 1981
+      doi_or_url: https://doi.org/10.1017/S0007123400002544
+      supported_claim: The study finds that personal economic grievances had little effect on voting shifts,
+        whereas judgments about national economic conditions shaped political preferences, challenging
+        a universal pocketbook-interest account.
+      source_limitations: U.S. electoral behavior in 1972-1976 rather than opinion dynamics; the result
+        limits a simple direct-interest mechanism rather than denying all economic effects.
+    limitations:
+    - Direct economic interest is not uniformly dominant; sociotropic judgments, party cues, and identity
+      can mediate or override it.
+    - Evidence from redistribution and voting may not generalize to all issues or to informal opinion
+      change.
+    - A new module must specify the economic state, exposure to policy consequences, and the causal pathway
+      from material interest to opinion.
+- id: identity_anchor
+  description: Opinion as tribal signal resistant to evidence
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: A symmetric double-well attractor can produce stable bipolar opinions and resistance to
+      local convergence, but the compact model has no identity-group membership, identity utility, evidence
+      input, or rule for accepting evidence conditional on identity congruence. Scalar noise and a global
+      attractor can mimic polarization or persistence phenomenologically, but not opinion as a tribal
+      signal that is defended because it marks group membership.
+    evidence:
+    - title: The polarizing impact of science literacy and numeracy on perceived climate change risks
+      authors: Dan M. Kahan; Ellen Peters; Maggie Wittlin; Paul Slovic; Lisa Larrimore Ouellette; Donald
+        Braman; Gregory Mandel
+      year: 2012
+      doi_or_url: https://doi.org/10.1038/nclimate1547
+      supported_claim: In a representative US sample of 1,540 adults, cultural polarization over climate-change
+        risk was greatest among respondents with the highest science literacy and numeracy, consistent
+        with identity-protective cognition rather than a simple science-comprehension deficit.
+      source_limitations: Observational evidence on one issue; the identity-protective interpretation
+        has been debated and does not show that all evidence resistance is identity-driven.
+    - title: Motivated Skepticism in the Evaluation of Political Beliefs
+      authors: Charles S. Taber; Milton Lodge
+      year: 2006
+      doi_or_url: https://doi.org/10.1111/j.1540-5907.2006.00214.x
+      supported_claim: Two experiments found confirmation and disconfirmation biases when people evaluated
+        balanced pro and con arguments, leading to attitude polarization especially among those with strong
+        priors and high political sophistication.
+      source_limitations: Uses contentious issues and experimental evidence sets; it demonstrates motivated
+        belief defense, not tribal signaling as a direct outcome.
+    - title: Evidence Can Change Partisan Minds but Less So in Hostile Contexts
+      authors: Jin Woo Kim
+      year: 2025
+      doi_or_url: https://doi.org/10.1017/S0007123424000899
+      supported_claim: Two survey experiments with 6,020 participants found that partisans updated toward
+        both congenial and uncongenial information when affective triggers were absent, but induced adversarial
+        affect increased dismissal of uncongenial evidence and disagreement.
+      source_limitations: Experimental sample and ACA issue limit generalizability; the study shows that
+        resistance is conditional rather than inevitable.
+    limitations:
+    - Identity-protective cognition is not equivalent to generic attitude persistence or any bipolar opinion
+      distribution.
+    - 'Evidence is mixed: partisans can update, and resistance appears sensitive to affective and discursive
+      context.'
+    - Many key studies are issue-specific and US-centric, so the mechanism should not be assumed universal.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The symmetric double-well attractor can create generic opinion inertia or polarization,
+      but it contains no identity group, group membership, identity utility, or asymmetric processing
+      of congruent versus incongruent evidence. Calling that attractor an identity anchor would conflate
+      mechanical persistence with tribal signaling; the full phenomenon requires identity state and motivated-reasoning
+      or identity-maintenance rules.
+    evidence:
+    - title: Economics and Identity
+      authors: George A. Akerlof; Rachel E. Kranton
+      year: 2000
+      doi_or_url: https://doi.org/10.1162/003355300554881
+      supported_claim: The identity framework incorporates social categories and prescribed behaviors
+        into utility, with identity-consistent actions affirming self-image and violations imposing identity
+        losses that alter payoffs and behavior.
+      source_limitations: A theoretical utility framework illustrated with economic and social outcomes,
+        not a direct experimental test of resistance to evidence.
+    - title: The Polarizing Impact of Science Literacy and Numeracy on Perceived Climate Change Risks
+      authors: Dan M. Kahan; Ellen Peters; Maggie Wittlin; Paul Slovic; Lisa Larrimore Ouellette; Donald
+        Braman; Gregory Mandel
+      year: 2012
+      doi_or_url: https://doi.org/10.1038/nclimate1547
+      supported_claim: The study finds that the highest science literacy and numeracy were associated
+        with the greatest cultural polarization over climate-change risks, contrary to a simple comprehension-deficit
+        explanation.
+      source_limitations: Issue-specific U.S. evidence about perceived climate risk; the observational
+        association does not uniquely identify identity-protective cognition.
+    - title: 'The Partisan Brain: An Identity-Based Model of Political Belief'
+      authors: Jay J. Van Bavel; Andrea Pereira
+      year: 2018
+      doi_or_url: https://doi.org/10.1016/j.tics.2018.01.004
+      supported_claim: The review and identity-based model synthesize evidence that partisanship can bias
+        reasoning, memory, implicit evaluation, and perception, helping explain why party loyalty can
+        outweigh policy agreement and truth.
+      source_limitations: A conceptual review across heterogeneous tasks; the causal direction and processing
+        stage of some partisan biases remain unsettled.
+    limitations:
+    - A double-well attractor can mimic resistance to change but cannot represent tribal signaling without
+      explicit group membership or identity state.
+    - Identity salience and evidence acceptance vary by issue, group, and measurement, so one identity
+      parameter is unlikely to be sufficient.
+    - Cultural cognition, partisan bias, and ordinary prior-attitude effects overlap; the literature does
+      not provide a single uniquely identified mechanism.
+- id: strategic_voting
+  description: Strategic abstention and reaction to published predictions
+  expected_classification: requires_new_module
+  reviews:
+  - reviewer: ai-reviewer-a
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has no vote choice, abstention, party viability, electoral threshold,
+      published-poll, prediction, or strategic-utility variables. Its optional interventions are fixed
+      temporary radial opinion forces and cannot make agents react to new forecasts or coordinate around
+      expected outcomes. Strategic abstention and poll-responsive voting therefore require a new electoral
+      behavior module rather than a retuning of sigma, epsilon, lambda_social, or the attractor.
+    evidence:
+    - title: 'Polling and parliamentary representation: Strategic voting in the 2025 German federal election'
+      authors: Werner Krause; Jan Philipp Thomeczek; Aiko Wagner
+      year: 2026
+      doi_or_url: https://doi.org/10.1016/j.electstud.2026.103142
+      supported_claim: Combining fine-grained daily survey data with daily polling in Germany's 2025 federal
+        election, the study found voter sensitivity to marginal poll changes for The Left and BSW but
+        not FDP, with the 5% threshold acting as a watershed for strategic support.
+      source_limitations: Observational time-series evidence with residual endogeneity concerns; the null
+        FDP result and party-specific dynamics limit generalization.
+    - title: Strategic voting and non-voting in Spanish elections
+      authors: Enrique García-Viñuela; Joaquín Artés; Ignacio Jurado
+      year: 2015
+      doi_or_url: https://doi.org/10.1177/1354068813499869
+      supported_claim: A counterfactual model that included abstention in the choice set found that district
+        conditions in the 2000 and 2008 Spanish general elections elicited strategic reactions from abstainers
+        and other-party voters, with large parties gaining moderately and small parties losing substantially
+        on net.
+      source_limitations: Model-based counterfactual inference from two elections rather than randomized
+        individual-level causal evidence.
+    - title: 'Partisanship, Polling and Strategic Voting in East Asia: Evidence From an Experimental Web
+        Survey'
+      authors: Timothy S. Rich
+      year: 2018
+      doi_or_url: https://doi.org/10.1177/0021909618763950
+      supported_claim: An experimental web survey in South Korea, Taiwan, and Japan found that reminding
+        respondents of polling margins of error encouraged strategic behavior, while polls attributed
+        to partisan sources discouraged defection.
+      source_limitations: Hypothetical survey experiment in mixed-member electoral contexts; stated strategic
+        intentions may not translate into actual voting or abstention.
+    limitations:
+    - Strategic voting and abstention depend strongly on electoral rules, party systems, and viability
+      thresholds.
+    - Poll effects are difficult to separate from latent preference shifts, and experiments often measure
+      stated rather than realized behavior.
+    - The literature does not provide a direct mapping from published forecasts to continuous opinion
+      dynamics in a compact agent model.
+  - reviewer: ai-reviewer-b
+    reviewer_type: ai
+    classification: requires_new_module
+    confidence: high
+    rationale: The compact model has no candidate or party choice, ballot, abstention state, published
+      forecast, viability belief, or strategic decision rule. Temporary radial opinion interventions cannot
+      represent withholding a vote or switching to a viable option in response to a poll. The phenomenon
+      therefore requires an electoral module with vote/abstention choices, forecast information, and strategic-update
+      behavior.
+    evidence:
+    - title: Information Aggregation and Strategic Abstention in Large Laboratory Elections
+      authors: Marco Battaglini; Rebecca B. Morton; Thomas R. Palfrey
+      year: 2008
+      doi_or_url: https://doi.org/10.1257/aer.98.2.194
+      supported_claim: Large laboratory elections show that uninformed voters abstain at significantly
+        higher rates than informed voters, supporting strategic delegation and the swing-voter's-curse
+        account of abstention.
+      source_limitations: Controlled common-value committee elections rather than mass electoral behavior;
+        a corrigendum corrects some numerical table entries in the article.
+    - title: 'Strategic Voting and the Role of Polls: Evidence from an Embedded Web Survey'
+      authors: Timothy S. Rich
+      year: 2015
+      doi_or_url: https://doi.org/10.1017/S104909651400208X
+      supported_claim: In an embedded experiment with 128 American respondents, being told the margin
+        of error in preelection polls increased the likelihood of strategic voting, while also indicating
+        limits to strategic behavior even under favorable conditions.
+      source_limitations: A small Mechanical Turk convenience sample and a hypothetical election limit
+        external validity and causal generalization.
+    - title: 'Of Horseshoes and Horse Races: Experimental Studies of the Impact of Poll Results on Electoral
+        Behavior'
+      authors: Stephen Ansolabehere; Shanto Iyengar
+      year: 1994
+      doi_or_url: https://doi.org/10.1080/10584609.1994.9963048
+      supported_claim: Three experiments find that poll information strongly affects beliefs about candidates'
+        chances and candidate preferences, but has no detectable effect on the decision to vote, providing
+        a direct counterweight to broad claims that published predictions necessarily change turnout.
+      source_limitations: U.S. experiments from 1992-1993; the outcomes are candidate evaluations and
+        voting intentions rather than a general strategic-abstention mechanism.
+    limitations:
+    - Strategic voting and strategic abstention are distinct behaviors; evidence for one does not automatically
+      validate the other.
+    - Poll effects on candidate preference, vote choice, and turnout are mixed and context-dependent.
+    - Laboratory and small web experiments have limited external validity, and the literature supplies
+      no universal polling-to-abstention rule.
 classification_values:
-  - captured
-  - capturable_with_existing_parameter
-  - requires_new_module
-backlog: []
+- captured
+- capturable_with_existing_parameter
+- requires_new_module
+backlog:
+- id: module-spiral_of_silence
+  phenomenon_id: spiral_of_silence
+  proposed_module: private_public_opinion_expression
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+- id: module-institutional_distrust
+  phenomenon_id: institutional_distrust
+  proposed_module: institutional_source_trust
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+- id: module-influencer_vs_peer
+  phenomenon_id: influencer_vs_peer
+  proposed_module: directed_weighted_influence_network
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+- id: module-economic_interest
+  phenomenon_id: economic_interest
+  proposed_module: economic_interest_state
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+- id: module-identity_anchor
+  phenomenon_id: identity_anchor
+  proposed_module: identity_motivated_reasoning
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+- id: module-strategic_voting
+  phenomenon_id: strategic_voting
+  proposed_module: electoral_strategic_choice
+  status: proposed
+  owner_action: Human experts must confirm the classification and specify validation targets before implementation.
+general_limitations:
+- This is a targeted AI-assisted narrative literature review, not a systematic review or human expert
+  sign-off.
+- Both reviewers independently classified all six phenomena as requires_new_module for the current compact
+  Validation Lab model.
+- The compact model audit is limited to massive/core/physics_calibration.py:simulate_opinion_dynamics;
+  other full MASSIVE modules are out of scope.
+- Cited studies often measure adjacent outcomes such as expression, credibility, diffusion, redistribution,
+  or voting rather than continuous opinion dynamics.
+- DOI records were checked against Crossref; some publisher full texts were bot-blocked, so claims rely
+  on accessible abstracts, article text, or verified records.
+- Expected classifications are proposed pre-registrations and remain provisional until human domain experts
+  approve them.

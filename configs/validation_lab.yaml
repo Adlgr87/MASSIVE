@@ -75,6 +75,7 @@ transfer:
 
 experiments:
   registry: datasets/validation_lab/experiments.csv
+  provenance: datasets/validation_lab/provenance.json
   min_experiments: 10
   min_sign_accuracy: 0.70
 

@@ -59,7 +59,7 @@ Códigos de salida: `0` pass, `1` fallo científico, `2` bloqueado o entrada inv
 | T1 holdout temporal pre-registrado | `preregistration.py`, `data.py`, `forecasting.py` | G1, G2 |
 | T2 baselines y persistencia | `forecasting.py`, `benchmarks.baselines` | G3 |
 | T3 métricas de proceso y subgrupos | `metrics.py` | G3 |
-| T4 experimentos reales de persuasión | `mechanisms.evaluate_experiment_registry` | T4 |
+| T4 experimentos reales de conducta social | `mechanisms.evaluate_experiment_registry` | T4 |
 | T5 micro versus LOD agregado | `mechanisms.lod_equivalence` | T5 |
 | T6 ABC-SMC, recuperación sintética, sensibilidad, intervalos, asimilación | `calibration.py`, `mechanisms.py`, `metrics.py` | G4, T6 |
 | T7 transferencia y revisión experta | `transfer.py`, YAML de revisión experta | T7 |
@@ -70,9 +70,15 @@ El repositorio tiene 12 casos históricos y 169 observaciones, todas marcadas `e
 
 Los casos declaran cinco familias objetivo. El simulador compacto solo implementa `std(opinion)`; seis casos `polarization_index` son compatibles. Voto, participación, apoyo a protestas y cascadas de consenso se reportan como no soportados en lugar de compararse en silencio.
 
-La plantilla del registro de experimentos está vacía intencionalmente. T4 permanece `BLOCKED` hasta cargar al menos 10 experimentos reales con fuente y licencia no placeholders, localizador DOI o HTTP(S), tamaño de efecto finito y tamaño muestral positivo. La revisión experta también está en borrador; T7 permanece `BLOCKED` hasta que cada fenómeno requerido tenga un `expected_classification` pre-registrado y al menos dos revisiones de revisores distintos en el roster, con evidencia no placeholder. El acuerdo es la fracción de revisiones que coinciden con esa clasificación esperada, promediada solo sobre fenómenos requeridos; debe ser al menos 0.6. El escalar declarado se contrasta con el valor calculado.
+El registro de experimentos contiene 13 experimentos de contraste curados de seis artículos revisados por pares, con citas completas y evidencia de extracción en [`datasets/validation_lab/provenance.json`](../../datasets/validation_lab/provenance.json). T4 requiere al menos 10 experimentos reales con fuentes y licencias no placeholder, localizadores DOI o HTTP(S), tamaños de efecto finitos y tamaños muestrales positivos; la auditoría de procedencia bloquea T4 si falta evidencia o si no coincide con el registro. T4 evalúa si las direcciones observadas coinciden con las direcciones pre-registradas; no agrega tamaños de efecto heterogéneos ni establece validez de magnitud. El artefacto de revisión experta es una revisión bibliográfica asistida por IA con dos revisiones independientes de IA por fenómeno requerido; no constituye firma de expertos humanos. Mantiene deliberadamente `status: draft` y `human_signoff: false`, por lo que T7 sigue `BLOCKED` hasta que expertos humanos del dominio aprueben clasificaciones, evidencia, limitaciones y clasificaciones esperadas pre-registradas. El acuerdo es la fracción de revisiones que coinciden con la clasificación esperada, promediada solo sobre fenómenos requeridos; debe ser al menos 0.6. El escalar declarado se contrasta con el valor calculado.
 
 Estas son limitaciones científicas, no fallos del pipeline.
+
+## Revisión bibliográfica asistida por IA — no es firma de expertos humanos
+
+`configs/validation_lab/expert_review.yaml` es una **revisión bibliográfica asistida por IA, no una firma de expertos humanos**. Dos revisores de IA independientes evaluaron cada fenómeno requerido contra literatura académica real y el modelo compacto de Validation Lab, registrando clasificaciones, evidencia DOI/HTTP y limitaciones. El paquete queda deliberadamente en `status: draft` con `human_signoff: false`; no se afirma T7 `PASS` ni revisión humana.
+
+Antes de que T7 pueda pasar, el owner debe designar al menos dos expertos humanos del dominio, pedirles revisión independiente de cada fenómeno requerido, adjudicar desacuerdos, confirmar o corregir cada `expected_classification` pre-registrada y registrar una firma nominal. Solo después de esa aprobación el artefacto puede pasar a `status: final` con `human_signoff: true`. La matriz completa de fenómenos, citas y checklist del owner está en [EXPERT_REVIEW_AI_ASSISTED.md](EXPERT_REVIEW_AI_ASSISTED.md).
 
 ## Artefactos
 

@@ -59,7 +59,7 @@ Exit codes: `0` pass, `1` scientific gate failure, `2` blocked or invalid input.
 | T1 preregistered temporal holdout | `preregistration.py`, `data.py`, `forecasting.py` | G1, G2 |
 | T2 baselines and persistence | `forecasting.py`, existing `benchmarks.baselines` | G3 |
 | T3 process and subgroup metrics | `metrics.py` | G3 |
-| T4 real persuasion experiments | `mechanisms.evaluate_experiment_registry` | T4 |
+| T4 real social-behaviour experiments | `mechanisms.evaluate_experiment_registry` | T4 |
 | T5 micro versus aggregated LOD | `mechanisms.lod_equivalence` | T5 |
 | T6 ABC-SMC, synthetic recovery, sensitivity, intervals, assimilation | `calibration.py`, `mechanisms.py`, `metrics.py` | G4, T6 |
 | T7 transfer and expert review | `transfer.py`, expert-review YAML | T7 |
@@ -70,9 +70,15 @@ The repository has 12 historical cases and 169 observations, all marked `empiric
 
 The cases declare five target families. The compact simulator currently implements only `std(opinion)`; six `polarization_index` cases are compatible. Vote share, participation, protest support, and consensus cascade observables are reported as unsupported rather than silently compared.
 
-The experiment registry template is intentionally empty. T4 remains `BLOCKED` until at least 10 real experiments include a non-placeholder source and license, a DOI or HTTP(S) locator, a finite effect size, and a positive sample size. The expert-review template is also intentionally draft; T7 remains `BLOCKED` until every required phenomenon has a preregistered `expected_classification` and at least two distinct rostered reviews with non-placeholder evidence. Agreement is the fraction of reviews matching that expected classification, averaged only over required phenomena; it must be at least 0.6. The supplied agreement scalar is checked against the computed value, not trusted on its own.
+The experiment registry contains 13 curated contrast-level experiments from six peer-reviewed papers, with full citations and extraction evidence in [`datasets/validation_lab/provenance.json`](../../datasets/validation_lab/provenance.json). T4 requires at least 10 real experiments with non-placeholder sources and licenses, DOI or HTTP(S) locators, finite effect sizes, and positive sample sizes; the provenance audit blocks T4 if evidence is missing or does not match the registry. T4 evaluates whether observed directions match preregistered directions; it does not pool heterogeneous effect sizes or establish magnitude validity. The expert-review artifact is an AI-assisted literature review with two independent AI reviews per required phenomenon, not human expert sign-off. It deliberately remains `status: draft` with `human_signoff: false`, so T7 remains `BLOCKED` until human domain experts approve the classifications, evidence, limitations, and preregistered expected classifications. Agreement is the fraction of reviews matching the expected classification, averaged only over required phenomena; it must be at least 0.6. The supplied agreement scalar is checked against the computed value, not trusted on its own.
 
 These are scientific limitations, not pipeline failures.
+
+## AI-assisted literature review — not human expert sign-off
+
+`configs/validation_lab/expert_review.yaml` is a structured **AI-assisted literature review, not human expert sign-off**. Two independent AI reviewers assessed each required phenomenon against real academic literature and the compact Validation Lab model, recording classifications, DOI/HTTP evidence, and limitations. The package is deliberately `status: draft` with `human_signoff: false`; no T7 `PASS` or human-review claim is made.
+
+Before T7 can pass, the owner must appoint at least two human domain experts, have them independently review every required phenomenon, adjudicate disagreements, confirm or revise each preregistered `expected_classification`, and record named sign-off. Only after that approval may the artifact move to `status: final` with `human_signoff: true`. The full phenomenon matrix, citations, and owner checklist are in [EXPERT_REVIEW_AI_ASSISTED.md](EXPERT_REVIEW_AI_ASSISTED.md).
 
 ## Artifacts
 

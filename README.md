@@ -278,7 +278,7 @@ which is insufficient for retraining neural networks.
 | **Tier-1 ABC-SMC** | Train-only calibration of aggregate σ, ε, λ with strong priors | `massive/core/validation_lab/calibration.py` |
 | **Blind temporal holdout** | Day-0 forecasts, baselines, process metrics, and calibrated intervals | `massive/core/validation_lab/forecasting.py`, `metrics.py` |
 | **Mechanism tests** | LOD equivalence, quantization, sensitivity, assimilation robustness, real-experiment audit | `massive/core/validation_lab/mechanisms.py` |
-| **Transfer and expert review** | Leave-one-country-out transfer plus structured human rubric | `transfer.py`, `configs/validation_lab/expert_review_template.yaml` |
+| **Transfer and expert review** | Leave-one-country-out transfer plus structured AI-assisted literature-review draft; human expert sign-off required | `transfer.py`, `configs/validation_lab/expert_review.yaml` |
 | **Independent verdict** | Strict PASS/FAIL/BLOCKED report and reproducible artifact manifest | `massive/core/validation_lab/reporting.py` |
 
 Preregistrations and candidate scientific artifacts are HMAC-SHA256 authenticated with an external key at `~/.config/massive/preregistration.key` (override with `MASSIVE_PREREG_KEY_FILE`); no key is stored in the repository.
@@ -286,7 +286,6 @@ Preregistrations and candidate scientific artifacts are HMAC-SHA256 authenticate
 The real-validation audit found and fixed three pipeline defects without changing thresholds or data splits: forecast members now share the calibration day-0 latent state, mechanism probes read the nested real configuration and calibrated candidate physics, and prior summaries report standard deviation rather than variance. The reproduced baseline and remaining scientific limitations are documented in [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
 A second, train-only phase uses nested walk-forward selection (`make validate-lab-select`) to compare calibration objectives/rounds, ensemble summaries, persistence blends, and conformal intervals. The selected protocol is committed and sealed before the final holdout is evaluated once; no threshold is tuned.
-
 ### Calibrated parameters (Tier 1)
 
 ```yaml

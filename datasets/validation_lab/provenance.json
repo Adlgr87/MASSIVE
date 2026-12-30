@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "registry": "datasets/validation_lab/experiments.csv",
+  "curated_on": "2026-12-29",
+  "selection_policy": {
+    "minimum_real_experiments": 10,
+    "required_evidence": [
+      "peer-reviewed randomized experiment or randomized field experiment",
+      "DOI or HTTP(S) locator",
+      "explicit reusable license",
+      "positive sample size",
+      "finite effect size and direction",
+      "control and treatment means recoverable from the paper or its supplement"
+    ],
+    "notes": [
+      "Rows are contrast-level experiments; several rows come from the same paper and are not independent replications.",
+      "Effect sizes retain the metric reported or directly computable in each source. They must not be pooled or averaged across heterogeneous outcomes.",
+      "The T4 gate checks directional coherence only. It does not establish statistical significance, external validity, or magnitude validity for MASSIVE."
+    ]
+  },
+  "sources": {
+    "goeree_yariv_2015": {
+      "citation": "Goeree, J. K., & Yariv, L. (2015). Conformity in the lab. Journal of the Economic Science Association, 1(1), 15-28.",
+      "doi_or_url": "https://doi.org/10.1007/s40881-015-0001-7",
+      "full_text_url": "https://lyariv.com/papers/Conformity.pdf",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "The author PDF states: 'This article is distributed under the terms of the Creative Commons Attribution 4.0 International License'.",
+      "access_date": "2026-12-29"
+    },
+    "tyszler_schram_2016": {
+      "citation": "Tyszler, M., & Schram, A. (2016). Information and strategic voting. Experimental Economics, 19(2), 360-381.",
+      "doi_or_url": "https://doi.org/10.1007/s10683-015-9443-2",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5153667",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "Europe PMC records: 'This article is distributed under the terms of the Creative Commons Attribution 4.0 International License'.",
+      "access_date": "2026-12-29"
+    },
+    "voelkel_et_al_2023": {
+      "citation": "Voelkel, J. G., Chu, J., Stagnaro, M. N., Mernyk, J. S., Redekopp, C., Pink, S. L., Druckman, J. N., Rand, D. G., & Willer, R. (2023). Interventions reducing affective polarization do not necessarily improve anti-democratic attitudes. Nature Human Behaviour, 7(1), 55-64.",
+      "doi_or_url": "https://doi.org/10.1038/s41562-022-01466-9",
+      "full_text_url": "https://www.nature.com/articles/s41562-022-01466-9",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "The author-hosted OSF preprint for the peer-reviewed article declares 'CC-By Attribution 4.0 International'; the publisher article is open access.",
+      "license_evidence_url": "https://osf.io/preprints/osf/7evmp_v1",
+      "access_date": "2026-12-29"
+    },
+    "jones_et_al_2017": {
+      "citation": "Jones, J. J., Bond, R. M., Bakshy, E., Eckles, D., & Fowler, J. H. (2017). Social influence and political mobilization: Further evidence from a randomized experiment in the 2012 U.S. presidential election. PLOS ONE, 12(4), e0173851.",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0173851",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5405916",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "PLOS ONE states: 'This is an open access article distributed under the terms of the Creative Commons Attribution License'.",
+      "access_date": "2026-12-29"
+    },
+    "al_ubaydli_et_al_2013": {
+      "citation": "Al-Ubaydli, O., Houser, D., Nye, J., Paganelli, M. P., & Pan, X. S. (2013). The causal effect of market priming on trust: An experimental investigation using randomized control. PLOS ONE, 8(3), e55968.",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0055968",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3589397",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "PLOS ONE states: 'This is an open-access article distributed under the terms of the Creative Commons Attribution License'.",
+      "access_date": "2026-12-29"
+    },
+    "xin_liu_2013": {
+      "citation": "Xin, Z., & Liu, G. (2013). Homo economicus belief inhibits trust. PLOS ONE, 8(10), e76671.",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0076671",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3797687",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "PLOS ONE states: 'This is an open-access article distributed under the terms of the Creative Commons Attribution License'.",
+      "access_date": "2026-12-29"
+    }
+  },
+  "experiments": {
+    "goeree2015_majority_low_stakes": {
+      "source_id": "goeree_yariv_2015",
+      "design": "2x2 laboratory experiment varying payoff externalities (individual versus majority rule) and stakes; this row compares low-stakes majority rule with low-stakes individual choice.",
+      "control": "Individual-choice treatment, low stakes",
+      "treatment": "Majority-choice treatment, low stakes",
+      "outcome": "Fraction of decisions choosing to observe uninformative history rather than a private signal, periods 1-10",
+      "effect_size_metric": "difference in fraction choosing uninformative history (periods 1-10)",
+      "evidence_location": "Table 1 for arm sizes; Table 2 for aggregate statistics, author PDF p. 21",
+      "evidence": "Table 2: Individual Low ($1, $0.1) = 0.34 (0.02); Majority Low ($1, $0.1) = 0.51 (0.02). The table note states: 'Numbers in parentheses correspond to standard errors'. Table 1 reports 72 subjects in Individual Low and 58 in Majority Low.",
+      "sample_size_notes": "130 unique subjects. Decisions are repeated within sessions; the paper's standard errors are not standard deviations, so control_std and treatment_std are left blank.",
+      "extraction_notes": "effect_size = 0.51 - 0.34 = 0.17. The positive sign means majority-rule payoff externalities increased demand for social information.",
+      "extracted_values": {
+        "control_mean": 0.34,
+        "treatment_mean": 0.51,
+        "n_control": 72,
+        "n_treatment": 58,
+        "effect_size": 0.17,
+        "sample_size": 130
+      },
+      "limitations": [
+        "Student convenience sample; repeated decisions are clustered within subjects and sessions.",
+        "The outcome is information choice in a sequential guessing game, not a direct political-opinion measure."
+      ]
+    },
+    "tyszler2016_info_low_second_best": {
+      "source_id": "tyszler_schram_2016",
+      "design": "2x2 laboratory experiment crossing information about the preference distribution with the value of the second-ranked option; 24 electorates of 12 voters, six electorates per cell.",
+      "control": "Uninformed, low second-best value (u^m = 3)",
+      "treatment": "Informed, low second-best value (u^m = 3)",
+      "outcome": "Fraction of votes for the second-ranked option (strategic vote)",
+      "effect_size_metric": "difference in fraction voting for second-ranked option",
+      "evidence_location": "Methods for arm sizes; Table 2 for vote distributions",
+      "evidence": "Table 2, u^m = 3: Uninformed 2:0.049; Informed 2:0.169. The methods state that 288 students participated in 24 independent electorates and that each of the four cells has observations from six electorates; each electorate has 12 voters.",
+      "sample_size_notes": "72 voters per arm (six electorates x 12 voters); 144 voters in the contrast. The full study has 288 voters.",
+      "extraction_notes": "effect_size = 0.169 - 0.049 = 0.120. The positive sign means preference-distribution information increased strategic voting when the second-best option had low value.",
+      "extracted_values": {
+        "control_mean": 0.049,
+        "treatment_mean": 0.169,
+        "n_control": 72,
+        "n_treatment": 72,
+        "effect_size": 0.12,
+        "sample_size": 144
+      },
+      "limitations": [
+        "Laboratory elections with induced preferences and mandatory voting.",
+        "Votes are repeated within electorates; the registry sample size counts voters, not independent election rounds."
+      ]
+    },
+    "tyszler2016_info_high_second_best": {
+      "source_id": "tyszler_schram_2016",
+      "design": "Same 2x2 laboratory experiment; this row holds the second-best value high and compares informed with uninformed voters.",
+      "control": "Uninformed, high second-best value (u^m = 8)",
+      "treatment": "Informed, high second-best value (u^m = 8)",
+      "outcome": "Fraction of votes for the second-ranked option (strategic vote)",
+      "effect_size_metric": "difference in fraction voting for second-ranked option",
+      "evidence_location": "Methods for arm sizes; Table 2 for vote distributions",
+      "evidence": "Table 2, u^m = 8: Uninformed 2:0.192; Informed 2:0.245. The methods state that each of the four cells has observations from six electorates and that each electorate has 12 voters.",
+      "sample_size_notes": "72 voters per arm (six electorates x 12 voters); 144 voters in the contrast.",
+      "extraction_notes": "effect_size = 0.245 - 0.192 = 0.053. The positive sign means preference-distribution information increased strategic voting when the second-best option had high value.",
+      "extracted_values": {
+        "control_mean": 0.192,
+        "treatment_mean": 0.245,
+        "n_control": 72,
+        "n_treatment": 72,
+        "effect_size": 0.053,
+        "sample_size": 144
+      },
+      "limitations": [
+        "Same sample and electoral game as the low-second-best contrast; this is not an independent replication.",
+        "Votes are repeated within electorates."
+      ]
+    },
+    "tyszler2016_informed_second_best_value": {
+      "source_id": "tyszler_schram_2016",
+      "design": "Same 2x2 laboratory experiment; this row holds information fixed at informed and compares high with low second-best value.",
+      "control": "Informed, low second-best value (u^m = 3)",
+      "treatment": "Informed, high second-best value (u^m = 8)",
+      "outcome": "Fraction of votes for the second-ranked option (strategic vote)",
+      "effect_size_metric": "difference in fraction voting for second-ranked option",
+      "evidence_location": "Methods for arm sizes; Table 2 for vote distributions",
+      "evidence": "Table 2, Informed: u^m = 3 gives 2:0.169; u^m = 8 gives 2:0.245. The methods state that each cell has six electorates of 12 voters.",
+      "sample_size_notes": "72 voters per arm (six electorates x 12 voters); 144 voters in the contrast.",
+      "extraction_notes": "effect_size = 0.245 - 0.169 = 0.076. The positive sign means a more valuable second-best option increased strategic voting under information.",
+      "extracted_values": {
+        "control_mean": 0.169,
+        "treatment_mean": 0.245,
+        "n_control": 72,
+        "n_treatment": 72,
+        "effect_size": 0.076,
+        "sample_size": 144
+      },
+      "limitations": [
+        "Same sample and electoral game as the other Tyszler-Schram contrasts.",
+        "The outcome is strategic vote choice, not vote share or election victory."
+      ]
+    },
+    "voelkel2023_friendship_study1": {
+      "source_id": "voelkel_et_al_2023",
+      "design": "Study 1 randomized participants to a friendship-salience intervention, a misperception-correction intervention, or a null control; this row compares friendship with control.",
+      "control": "Null control",
+      "treatment": "Outparty friendship salience intervention",
+      "outcome": "Cold feelings toward outpartisans on a 0-100 feeling thermometer (higher = more affective polarization)",
+      "effect_size_metric": "reported Cohen's d for cold feelings toward outpartisans",
+      "evidence_location": "Results, experimental results; Figure 1 caption for arm sizes",
+      "evidence": "Participants in the friendship intervention condition (mean 69.9, s.d. 24.7) ... reported significantly lower levels of affective polarization than participants in the control condition (mean 74.1, s.d. 24.3) ... Cohen's d = -0.16. Figure 1: nC = 835, nF = 754.",
+      "sample_size_notes": "1,589 participants with outcome data (835 control, 754 friendship).",
+      "extraction_notes": "effect_size is the authors' reported Cohen's d = -0.16; the raw mean difference is -4.2 thermometer points.",
+      "extracted_values": {
+        "control_mean": 74.1,
+        "treatment_mean": 69.9,
+        "n_control": 835,
+        "n_treatment": 754,
+        "effect_size": -0.16,
+        "sample_size": 1589
+      },
+      "limitations": [
+        "Non-probability online sample quota-matched on key demographics.",
+        "The friendship and misperception rows share the same control group and are not independent experiments."
+      ]
+    },
+    "voelkel2023_misperception_study1": {
+      "source_id": "voelkel_et_al_2023",
+      "design": "Study 1 randomized participants to friendship salience, misperception correction, or null control; this row compares misperception correction with control.",
+      "control": "Null control",
+      "treatment": "Misperception-correction intervention",
+      "outcome": "Cold feelings toward outpartisans on a 0-100 feeling thermometer",
+      "effect_size_metric": "reported Cohen's d for cold feelings toward outpartisans",
+      "evidence_location": "Results, experimental results; Figure 1 caption for arm sizes",
+      "evidence": "Participants in the misperception correction intervention condition (mean 70.3, s.d. 24.0) reported significantly lower levels of affective polarization than participants in the control condition (mean 74.1, s.d. 24.3) ... Cohen's d = -0.15. Figure 1: nC = 835, nM = 752.",
+      "sample_size_notes": "1,587 participants with outcome data (835 control, 752 misperception correction).",
+      "extraction_notes": "effect_size is the authors' reported Cohen's d = -0.15; the raw mean difference is -3.8 thermometer points.",
+      "extracted_values": {
+        "control_mean": 74.1,
+        "treatment_mean": 70.3,
+        "n_control": 835,
+        "n_treatment": 752,
+        "effect_size": -0.15,
+        "sample_size": 1587
+      },
+      "limitations": [
+        "Shares the Study 1 control group with the friendship contrast.",
+        "The paper reports no reliable downstream reduction in anti-democratic attitudes."
+      ]
+    },
+    "voelkel2023_misperception_study2": {
+      "source_id": "voelkel_et_al_2023",
+      "design": "Study 2 replicated the misperception-correction intervention with a convenience sample and fully randomized outcome order.",
+      "control": "Null control",
+      "treatment": "Misperception-correction intervention",
+      "outcome": "Cold feelings toward outpartisans on a 0-100 feeling thermometer",
+      "effect_size_metric": "reported Cohen's d for cold feelings toward outpartisans",
+      "evidence_location": "Results, study 2; Figure 2 caption for arm sizes",
+      "evidence": "Participants in the misperception correction intervention condition (mean 76.7, s.d. 21.0) reported significantly lower levels of affective polarization than participants in the control condition (mean 80.2, s.d. 19.5) ... Cohen's d = -0.14. Figure 2: nC = 1,016, nM = 1,005.",
+      "sample_size_notes": "2,021 participants with outcome data (1,016 control, 1,005 treatment).",
+      "extraction_notes": "effect_size is the authors' reported Cohen's d = -0.14; the raw mean difference is -3.5 thermometer points.",
+      "extracted_values": {
+        "control_mean": 80.2,
+        "treatment_mean": 76.7,
+        "n_control": 1016,
+        "n_treatment": 1005,
+        "effect_size": -0.14,
+        "sample_size": 2021
+      },
+      "limitations": [
+        "Amazon Mechanical Turk convenience sample.",
+        "This is a replication of the intervention, not an independent research team."
+      ]
+    },
+    "voelkel2023_warm_elites_study3": {
+      "source_id": "voelkel_et_al_2023",
+      "design": "Study 3 randomized participants to a warm elite-relations video or a neckties-history control video.",
+      "control": "Neckties-history control video",
+      "treatment": "Warm elite-relations video featuring Joe Biden and John McCain",
+      "outcome": "Cold feelings toward outpartisans on a 0-100 feeling thermometer",
+      "effect_size_metric": "reported Cohen's d for cold feelings toward outpartisans",
+      "evidence_location": "Results, study 3; Figure 3 caption for arm sizes",
+      "evidence": "Participants in the warm elite relations intervention condition (mean 69.6, s.d. 28.5) reported significantly lower levels of affective polarization than participants in the control condition (mean 72.0, s.d. 27.6) ... Cohen's d = -0.07. Figure 3: nC = 1,998, nW = 2,025.",
+      "sample_size_notes": "4,023 participants with outcome data (1,998 control, 2,025 treatment).",
+      "extraction_notes": "effect_size is the authors' reported Cohen's d = -0.07; the raw mean difference is -2.4 thermometer points.",
+      "extracted_values": {
+        "control_mean": 72.0,
+        "treatment_mean": 69.6,
+        "n_control": 1998,
+        "n_treatment": 2025,
+        "effect_size": -0.07,
+        "sample_size": 4023
+      },
+      "limitations": [
+        "Non-probability Lucid sample quota-matched on key demographics.",
+        "The intervention is brief elite imagery, not sustained intergroup contact."
+      ]
+    },
+    "jones2017_facebook_banner_feed": {
+      "source_id": "jones_et_al_2017",
+      "design": "2x2 randomized field experiment during the 2012 U.S. presidential election, crossing banner and feed get-out-the-vote messages; this row compares combined banner-plus-feed treatment with neither treatment.",
+      "control": "Neither banner nor feed treatment",
+      "treatment": "Both banner and feed treatments",
+      "outcome": "Validated voter turnout proportion",
+      "effect_size_metric": "difference in validated turnout proportion",
+      "evidence_location": "Results, first paragraph",
+      "evidence": "The direct effect of being in both banner and feed treatments (N = 14,458,236) compared to being in neither (N = 150,139). The untreated group had a validated turnout rate of 73.91% compared to 74.08% for the treated group.",
+      "sample_size_notes": "14,608,375 matchable participants in the contrast; the full eligible Facebook population was 254,223,053.",
+      "extraction_notes": "effect_size = 0.7408 - 0.7391 = 0.0017, or 0.17 percentage points. The positive sign means the messages increased validated turnout.",
+      "extracted_values": {
+        "control_mean": 0.7391,
+        "treatment_mean": 0.7408,
+        "n_control": 150139,
+        "n_treatment": 14458236,
+        "effect_size": 0.0017,
+        "sample_size": 14608375
+      },
+      "limitations": [
+        "Outcome analysis is restricted to users matchable to public voter records in 13 states.",
+        "The treatment cells are highly unequal in size; the paper notes the direct effect estimate is smaller than in 2010."
+      ]
+    },
+    "alubaydli2013_market_prime_trust": {
+      "source_id": "al_ubaydli_et_al_2013",
+      "design": "Laboratory experiment randomizing participants to market-related or neutral sentence-unscrambling primes before a simplified trust game.",
+      "control": "No-coherent-theme control prime",
+      "treatment": "Market/trade prime",
+      "outcome": "Dollars sent by the sender in the simplified trust game",
+      "effect_size_metric": "difference in dollars sent in simplified trust game",
+      "evidence_location": "Experiment I, Table 1",
+      "evidence": "Table 1: Control (n = 31) Sent = 2.4 (2.0); Treatment (n = 34) Sent = 3.4 (1.9). Parentheses are standard deviations.",
+      "sample_size_notes": "65 unique senders in the trust outcome; 130 participants including responders.",
+      "extraction_notes": "effect_size = 3.4 - 2.4 = 1.0 dollar. The positive sign means market priming increased trusting transfers.",
+      "extracted_values": {
+        "control_mean": 2.4,
+        "treatment_mean": 3.4,
+        "n_control": 31,
+        "n_treatment": 34,
+        "effect_size": 1.0,
+        "sample_size": 65
+      },
+      "limitations": [
+        "Small student sample and a payoff-irrelevant priming manipulation.",
+        "The authors describe the evidence as cautious and call for broader replication."
+      ]
+    },
+    "xin2013_homo_economicus_exp1_survey": {
+      "source_id": "xin_liu_2013",
+      "design": "Experiment 1 randomized students to transcribe a homo-economicus passage or a control passage before completing trust measures.",
+      "control": "Psychological-methods passage",
+      "treatment": "Homo-economicus passage",
+      "outcome": "Three-item trust-in-others survey score (0-3)",
+      "effect_size_metric": "difference in 0-3 trust survey score",
+      "evidence_location": "Experiment 1, Results and Discussion",
+      "evidence": "Participants' trust level in the experimental condition (M = 2.00, SD = 1.03) was significantly lower than that in the control condition (M = 2.45, SD = 0.72), t(60) = 2.00, p < 0.05, Cohen's d = 0.57.",
+      "sample_size_notes": "62 students (31 per arm).",
+      "extraction_notes": "effect_size = 2.00 - 2.45 = -0.45. The authors report d = 0.57 in magnitude; the registry keeps the raw mean difference so the sign is unambiguous.",
+      "extracted_values": {
+        "control_mean": 2.45,
+        "treatment_mean": 2.0,
+        "n_control": 31,
+        "n_treatment": 31,
+        "effect_size": -0.45,
+        "sample_size": 62
+      },
+      "limitations": [
+        "Small Chinese university sample.",
+        "The treatment is a transcription prime, not exposure to economics education."
+      ]
+    },
+    "xin2013_homo_economicus_exp2": {
+      "source_id": "xin_liu_2013",
+      "design": "Experiment 2 randomized students to profit-calculation problems or a reading task before the trust survey.",
+      "control": "Reading task about loess formation",
+      "treatment": "Two profit-calculation problems",
+      "outcome": "Three-item trust-in-others survey score (0-3)",
+      "effect_size_metric": "difference in 0-3 trust survey score",
+      "evidence_location": "Experiment 2, Results and Discussion",
+      "evidence": "The mean trust level of participants in the experimental condition was 2.09, SD = 0.86, and that in the control condition was 2.50, SD = 0.68. Independent t-test ... t(60) = 2.06, p < 0.05, Cohen's d = 0.68.",
+      "sample_size_notes": "62 students (30 control, 32 treatment).",
+      "extraction_notes": "effect_size = 2.09 - 2.50 = -0.41. The authors report d = 0.68 in magnitude; the registry keeps the raw mean difference because the reported standardized value is not reproduced by the displayed means and SDs.",
+      "extracted_values": {
+        "control_mean": 2.5,
+        "treatment_mean": 2.09,
+        "n_control": 30,
+        "n_treatment": 32,
+        "effect_size": -0.41,
+        "sample_size": 62
+      },
+      "limitations": [
+        "Small Chinese university sample.",
+        "The authors' reported Cohen's d is inconsistent with the displayed means and SDs; no standardized value was imputed."
+      ]
+    },
+    "xin2013_homo_economicus_exp3": {
+      "source_id": "xin_liu_2013",
+      "design": "Experiment 3 used a 2x2 design crossing economic versus noneconomic situation with high- versus low-level construal; this row pools construal levels as the paper's main effect does.",
+      "control": "Noneconomic situation, pooled across construal levels",
+      "treatment": "Economic situation, pooled across construal levels",
+      "outcome": "Three-item trust-in-others survey score (0-3)",
+      "effect_size_metric": "difference in 0-3 trust survey score (economic vs noneconomic, pooled across construal levels)",
+      "evidence_location": "Experiment 3, Table 1 and Results and Discussion",
+      "evidence": "Participants in the economic situation displayed a marginally significantly lower trust level (M = 2.05, SD = 0.98) than those in the noneconomic situation (M = 2.36, SD = 0.75), F(1, 110) = 3.49, p = 0.06, eta^2 = 0.03. Table 1 gives economic N = 28 + 28 = 56 and noneconomic N = 30 + 28 = 58.",
+      "sample_size_notes": "114 students (58 noneconomic, 56 economic).",
+      "extraction_notes": "effect_size = 2.05 - 2.36 = -0.31. The direction is negative but the paper labels the effect marginal (p = 0.06); the registry preserves that limitation.",
+      "extracted_values": {
+        "control_mean": 2.36,
+        "treatment_mean": 2.05,
+        "n_control": 58,
+        "n_treatment": 56,
+        "effect_size": -0.31,
+        "sample_size": 114
+      },
+      "limitations": [
+        "Small student sample and marginal statistical evidence.",
+        "The economic situation is imagined, not actual market participation."
+      ]
+    }
+  },
+  "uncovered_phenomena": [
+    {
+      "phenomenon": "spiral_of_silence",
+      "reason": "No direct experiment with the complete registry schema and reusable license was added in this batch; adjacent conformity evidence is included but is not treated as a direct spiral-of-silence test."
+    },
+    {
+      "phenomenon": "institutional_distrust",
+      "reason": "Political-probity experiments were located, but the accessible tables reported standardized effects without raw arm means; they were excluded rather than reconstructing means."
+    },
+    {
+      "phenomenon": "influencer_vs_peer",
+      "reason": "No eligible experiment isolating high-degree influencer influence against otherwise comparable peer influence with complete provenance was added."
+    },
+    {
+      "phenomenon": "economic_interest",
+      "reason": "No eligible randomized experiment quantifying opinion change from direct economic interest with complete schema and reusable license was added."
+    },
+    {
+      "phenomenon": "identity_anchor",
+      "reason": "Adjacent affective-polarization interventions are included, but no row directly isolates identity anchoring as a distinct mechanism."
+    }
+  ],
+  "registry_limitations": [
+    "The 13 rows represent six peer-reviewed papers and are not 13 independent studies.",
+    "Effect-size metrics differ across rows; the registry does not support a pooled mean effect.",
+    "The T4 sign-accuracy gate is not a significance test and does not validate effect magnitudes.",
+    "Locators and licenses were checked during curation on 2026-12-29; the runtime validator checks structure and provenance consistency, not network availability."
+  ]
+}

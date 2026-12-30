@@ -134,7 +134,6 @@ def test_invalid_calibration_metric_is_rejected() -> None:
             [(case_id, values)], _config(n_rounds=1, distance_metric="unsupported"), {}, seed=17
         )
 
-
 def test_candidate_role_hash_and_training_only_metrics() -> None:
     case_id, values = _training_case()
     preregistration = _sealed_preregistration()

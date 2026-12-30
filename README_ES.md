@@ -241,7 +241,6 @@ La suite de calibración y validación sellada separa `calibrate` de `validate`,
 La auditoría de validación real corrigió tres defectos de pipeline sin cambiar thresholds ni splits: los miembros del pronóstico comparten el estado latente de día 0 de la calibración, los mecanismos leen la configuración real anidada y la física del candidato calibrado, y los resúmenes de priors publican desviación estándar en vez de varianza. La línea base reproducida y las limitaciones científicas están en [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
 Una segunda fase solo train usa selección walk-forward anidada (`make validate-lab-select`) para comparar objetivos/rondas de calibración, resúmenes de ensemble, mezclas con persistencia e intervalos conformales. El protocolo seleccionado se commitea y sella antes de evaluar el holdout final una vez; no se ajusta ningún threshold.
-
 ```bash
 python scripts/run_validation_lab.py smoke \
   --config configs/validation_lab.smoke.yaml \
