@@ -17,6 +17,12 @@ Canonical project identity: **Mathematical Architecture for Scalable Social Inte
 - Missing real experiments, distributional observations, GPU measurements, or expert review are `BLOCKED`, never fabricated.
 - Every artifact records commit, seeds, package versions, input hashes, and output hashes.
 
+## Initialization and mechanism contract
+
+Calibration, blind forecasting, synthetic recovery, and Morris sensitivity use the same day-0 observable-to-state helper and seed derivation. Forecast ensemble members share that latent initial state while retaining independent process-noise seeds. Mechanism settings are read from the nested `mechanisms` block, and the LOD fidelity gate uses the calibrated candidate's σ/ε/λ rather than default physics. Prior summaries report the standard deviation of the truncated normal, not its variance.
+
+The reproduced real-validation failure and the pipeline fixes are documented in [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md). No threshold or real-data split was changed.
+
 ## Quick start
 
 ```bash
@@ -60,9 +66,15 @@ The repository has 12 historical cases and 169 observations, all marked `empiric
 
 The cases declare five target families. The compact simulator currently implements only `std(opinion)`; six `polarization_index` cases are compatible. Vote share, participation, protest support, and consensus cascade observables are reported as unsupported rather than silently compared.
 
-The experiment registry contains 13 curated contrast-level experiments from six peer-reviewed papers, with full citations and extraction evidence in [`datasets/validation_lab/provenance.json`](../../datasets/validation_lab/provenance.json). T4 evaluates whether the observed directions match the preregistered directions; it does not pool heterogeneous effect sizes or establish magnitude validity. The expert-review template is also intentionally draft; T7 remains `BLOCKED` until every required phenomenon has a preregistered `expected_classification` and at least two distinct rostered reviews with non-placeholder evidence. Agreement is the fraction of reviews matching that expected classification, averaged only over required phenomena; it must be at least 0.6. The supplied agreement scalar is checked against the computed value, not trusted on its own.
+The experiment registry contains 13 curated contrast-level experiments from six peer-reviewed papers, with full citations and extraction evidence in [`datasets/validation_lab/provenance.json`](../../datasets/validation_lab/provenance.json). T4 requires at least 10 real experiments with non-placeholder sources and licenses, DOI or HTTP(S) locators, finite effect sizes, and positive sample sizes; the provenance audit blocks T4 if evidence is missing or does not match the registry. T4 evaluates whether observed directions match preregistered directions; it does not pool heterogeneous effect sizes or establish magnitude validity. The expert-review artifact is an AI-assisted literature review with two independent AI reviews per required phenomenon, not human expert sign-off. It deliberately remains `status: draft` with `human_signoff: false`, so T7 remains `BLOCKED` until human domain experts approve the classifications, evidence, limitations, and preregistered expected classifications. Agreement is the fraction of reviews matching the expected classification, averaged only over required phenomena; it must be at least 0.6. The supplied agreement scalar is checked against the computed value, not trusted on its own.
 
 These are scientific limitations, not pipeline failures.
+
+## AI-assisted literature review — not human expert sign-off
+
+`configs/validation_lab/expert_review.yaml` is a structured **AI-assisted literature review, not human expert sign-off**. Two independent AI reviewers assessed each required phenomenon against real academic literature and the compact Validation Lab model, recording classifications, DOI/HTTP evidence, and limitations. The package is deliberately `status: draft` with `human_signoff: false`; no T7 `PASS` or human-review claim is made.
+
+Before T7 can pass, the owner must appoint at least two human domain experts, have them independently review every required phenomenon, adjudicate disagreements, confirm or revise each preregistered `expected_classification`, and record named sign-off. Only after that approval may the artifact move to `status: final` with `human_signoff: true`. The full phenomenon matrix, citations, and owner checklist are in [EXPERT_REVIEW_AI_ASSISTED.md](EXPERT_REVIEW_AI_ASSISTED.md).
 
 ## Artifacts
 

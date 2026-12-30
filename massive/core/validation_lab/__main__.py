@@ -11,6 +11,7 @@ import math
 import platform
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -849,15 +850,26 @@ def _expert_review_status(config: Mapping[str, Any]) -> dict[str, Any]:
     reasons: list[str] = []
     if str(review.get("status", "")).strip().lower() != "final":
         reasons.append("status must be final")
+    human_signoff = review.get("human_signoff") is True
+    if not human_signoff:
+        reasons.append(
+            "human_signoff must be true; an AI-assisted literature review is not human expert sign-off"
+        )
 
     raw_roster = review.get("reviewers", [])
     if not isinstance(raw_roster, (list, tuple)):
         raw_roster = []
-    roster = {
+    roster_ids = [
         identifier
         for reviewer in raw_roster
         if (identifier := _reviewer_identifier(reviewer)) is not None
-    }
+    ]
+    duplicate_roster_ids = sorted(
+        identifier for identifier, count in Counter(roster_ids).items() if count > 1
+    )
+    if duplicate_roster_ids:
+        reasons.append("duplicate reviewer ids in roster: " + ", ".join(duplicate_roster_ids))
+    roster = set(roster_ids)
     if len(roster) < 2:
         reasons.append("at least two distinct reviewers are required in the roster")
 
@@ -977,6 +989,9 @@ def _expert_review_status(config: Mapping[str, Any]) -> dict[str, Any]:
     summary = {
         "review_id": review.get("review_id"),
         "review_sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        "review_type": review.get("review_type"),
+        "ai_assisted": review.get("review_type") == "ai_assisted_literature_review",
+        "human_signoff": human_signoff,
         "required": required,
         "n_reviewers": len(all_reviewers),
         "reviewers": sorted(all_reviewers),
@@ -986,12 +1001,13 @@ def _expert_review_status(config: Mapping[str, Any]) -> dict[str, Any]:
         "phenomenon_agreement": phenomenon_agreements,
         "invalid_phenomena": sorted(set(invalid_phenomena)),
         "duplicate_reviews": duplicate_reviews,
+        "duplicate_roster_ids": duplicate_roster_ids,
     }
     if reasons:
         return _blocked("Expert review is blocked: " + "; ".join(reasons), **summary)
     return {
         "status": "PASS",
-        "reason": "Expert review is final, independently replicated, and complete",
+        "reason": "Expert review is final, has explicit human sign-off, and is complete",
         **summary,
     }
 

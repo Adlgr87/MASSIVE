@@ -127,6 +127,22 @@ def initial_opinions_from_p(
     return opinions.astype(np.float64, copy=False)
 
 
+def case_initial_opinions(
+    case_id: str,
+    p_value: float,
+    n_agents: int,
+    seed: int,
+) -> np.ndarray:
+    """Build the shared day-0 latent state used by every validation stage."""
+    initial_seed = _derive_seed(int(seed), "initial_opinions", case_id)
+    return initial_opinions_from_p(float(p_value), n_agents=n_agents, seed=initial_seed)
+
+
+def case_simulation_seed(seed: int, case_id: str) -> int:
+    """Derive the common calibration/sensitivity simulation noise seed."""
+    return _derive_seed(int(seed), "simulation_noise", case_id)
+
+
 def simulate_observable(
     params: Mapping[str, Any] | PhysicsParams,
     p0: float | None = None,
@@ -449,12 +465,13 @@ def _evaluate_supported_case(
     simulation_steps = split_index + max_horizon - 1
 
     trajectories: list[np.ndarray] = []
+    initial_opinions = case_initial_opinions(case.case_id, p0, n_agents=n_agents, seed=seed)
     for member, theta in enumerate(particles):
         params = {name: float(theta[index]) for index, name in enumerate(PARAM_NAMES)}
         member_seed = _derive_seed(seed, "forecast_noise", case.case_id, str(member))
         trajectory = simulate_observable(
             params,
-            p0=p0,
+            initial_opinions=initial_opinions,
             n_steps=simulation_steps,
             n_agents=n_agents,
             seed=member_seed,
@@ -593,10 +610,11 @@ def evaluate_temporal_holdout(
     """Run blind chronological holdout forecasting and aggregate evidence.
 
     Only ``case.values[train_indices]`` reaches baseline fitting.  Simulation
-    receives ``p0 = train_values[0]`` and ``n_steps = max(horizons)``; holdout
-    values are accessed only after predictions and intervals have been built.
-    Unsupported operators and incomplete evidence appear in ``blocked`` and
-    are excluded from every aggregate.
+    receives the shared day-0 latent state and runs through
+    ``split_index + max(horizons) - 1``; holdout values are accessed only after
+    predictions and intervals have been built. Unsupported operators and
+    incomplete evidence appear in ``blocked`` and are excluded from every
+    aggregate.
     """
     case_list = [cases] if isinstance(cases, CaseSeries) else list(cases)
     if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)):
@@ -777,6 +795,8 @@ def evaluate_temporal_holdout(
 
 __all__ = [
     "baseline_predictions",
+    "case_initial_opinions",
+    "case_simulation_seed",
     "evaluate_temporal_holdout",
     "initial_opinions_from_p",
     "simulate_observable",

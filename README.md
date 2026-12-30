@@ -278,10 +278,12 @@ which is insufficient for retraining neural networks.
 | **Tier-1 ABC-SMC** | Train-only calibration of aggregate σ, ε, λ with strong priors | `massive/core/validation_lab/calibration.py` |
 | **Blind temporal holdout** | Day-0 forecasts, baselines, process metrics, and calibrated intervals | `massive/core/validation_lab/forecasting.py`, `metrics.py` |
 | **Mechanism tests** | LOD equivalence, quantization, sensitivity, assimilation robustness, real-experiment audit | `massive/core/validation_lab/mechanisms.py` |
-| **Transfer and expert review** | Leave-one-country-out transfer plus structured human rubric | `transfer.py`, `configs/validation_lab/expert_review_template.yaml` |
+| **Transfer and expert review** | Leave-one-country-out transfer plus structured AI-assisted literature-review draft; human expert sign-off required | `transfer.py`, `configs/validation_lab/expert_review.yaml` |
 | **Independent verdict** | Strict PASS/FAIL/BLOCKED report and reproducible artifact manifest | `massive/core/validation_lab/reporting.py` |
 
 Preregistrations and candidate scientific artifacts are HMAC-SHA256 authenticated with an external key at `~/.config/massive/preregistration.key` (override with `MASSIVE_PREREG_KEY_FILE`); no key is stored in the repository.
+
+The real-validation audit found and fixed three pipeline defects without changing thresholds or data splits: forecast members now share the calibration day-0 latent state, mechanism probes read the nested real configuration and calibrated candidate physics, and prior summaries report standard deviation rather than variance. The reproduced baseline and remaining scientific limitations are documented in [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
 ### Calibrated parameters (Tier 1)
 
@@ -354,7 +356,7 @@ Full methodology: [`docs/validation/VALIDATION_LAB.md`](docs/validation/VALIDATI
 
 | Signal | Status |
 |---|---|
-| Test suite | **1076 tests collected** — `pytest tests/`; clean checkout: 1061 passed, 13 skipped (missing git-ignored CfC weights), 2 xfailed (disqualified CfC corrector) |
+| Test suite | **1082 tests collected** — `pytest tests/`; clean checkout: 1067 passed, 13 skipped (missing git-ignored CfC weights), 2 xfailed (disqualified CfC corrector) |
 | Coverage | 71 % branch (scope: engines + services + backend) — `make test-cov` |
 | Static quality | ruff + black + mypy (gradual slice) green in CI |
 | CI | 12 CI workflows per PR: lint, types, core/scientific/api/full suites, frontend build+lint, Docker compose health, TS-type sync, secret scan, PVU benchmark, Validation Lab smoke |
@@ -399,7 +401,7 @@ MASSIVE/
 ├── scripts/              # Backup automation, security audit, TS type generator, calibration pipeline
 ├── docs/                 # MkDocs site + production-readiness suite
 ├── monitoring/           # Prometheus alert rules + Grafana dashboard spec
-└── tests/                # 1076 tests: unit, integration, contract, security, calibration, backtesting, ground-truth
+└── tests/                # 1082 tests: unit, integration, contract, security, calibration, backtesting, ground-truth
 ```
 
 ---

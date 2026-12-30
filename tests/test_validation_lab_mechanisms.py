@@ -72,6 +72,26 @@ def test_morris_marks_nonlinear_fragile_parameter(monkeypatch: pytest.MonkeyPatc
     assert lambda_stats["fragile"] is True
 
 
+def test_mechanism_section_uses_nested_real_config() -> None:
+    config = {
+        "mechanisms": {
+            "lod": {
+                "n_agents": 200,
+                "m_clusters": [10, 20, 50, 200],
+                "steps": 20,
+                "n_seeds": 10,
+            }
+        }
+    }
+
+    settings = mechanisms._section(config, "lod")
+
+    assert settings["n_agents"] == 200
+    assert settings["m_clusters"] == [10, 20, 50, 200]
+    assert settings["steps"] == 20
+    assert settings["n_seeds"] == 10
+
+
 def test_lod_identity_exact_count_conservation_and_finite_wasserstein() -> None:
     config = {
         "n_agents": 12,
@@ -83,7 +103,7 @@ def test_lod_identity_exact_count_conservation_and_finite_wasserstein() -> None:
         "min_sign_agreement": 0.0,
     }
 
-    result = lod_equivalence(config, seed=42)
+    result = lod_equivalence(None, config, seed=42)
 
     assert result["status"] == "PASS"
     assert result["engine"] == "simulate_opinion_dynamics"
@@ -111,8 +131,27 @@ def test_lod_identity_exact_count_conservation_and_finite_wasserstein() -> None:
     assert identity["wasserstein"] == 0.0
 
 
+def test_lod_uses_candidate_physics_instead_of_defaults() -> None:
+    candidate = {"sigma": 0.11, "epsilon": 0.27, "lambda_social": 0.62}
+    config = {
+        "n_agents": 12,
+        "m_clusters": [4, 12],
+        "steps": 2,
+        "n_seeds": 1,
+        "max_wasserstein": 2.0,
+        "max_polarization_error": 2.0,
+        "min_sign_agreement": 0.0,
+    }
+
+    result = lod_equivalence(candidate, config, seed=42)
+
+    assert result["physics_source"] == "candidate"
+    assert result["physics"] == {**candidate, "eta": 0.1}
+
+
 def test_lod_matches_unmodified_simulator_day_zero_for_compressed_groups() -> None:
     result = lod_equivalence(
+        None,
         {
             "n_agents": 12,
             "m_clusters": [4, 12],
@@ -134,6 +173,7 @@ def test_lod_matches_unmodified_simulator_day_zero_for_compressed_groups() -> No
 
 def test_lod_requires_compressed_sweep() -> None:
     result = lod_equivalence(
+        None,
         {
             "n_agents": 8,
             "m_clusters": [8],
@@ -161,6 +201,7 @@ def test_lod_uses_compact_engine_for_micro_and_aggregate(
 
     monkeypatch.setattr(mechanisms, "simulate_opinion_dynamics", recording_simulator)
     result = lod_equivalence(
+        None,
         {"n_agents": 12, "m_clusters": [4, 12], "steps": 1, "n_seeds": 1},
         seed=42,
     )

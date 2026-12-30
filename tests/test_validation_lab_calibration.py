@@ -8,6 +8,7 @@ import json
 
 import numpy as np
 import pytest
+from scipy.stats import truncnorm
 
 from massive.core.physics_calibration import (
     PARAM_NAMES,
@@ -17,10 +18,12 @@ from massive.core.physics_calibration import (
 )
 from massive.core.validation_lab import calibration, transfer
 from massive.core.validation_lab.calibration import (
+    _build_case_context,
     abc_smc_tier1,
     sample_priors,
     synthetic_parameter_recovery,
 )
+from massive.core.validation_lab.forecasting import case_initial_opinions
 
 PRIORS = {
     "sigma": {"mean": 0.05, "std": 0.015, "min": 0.01, "max": 0.20},
@@ -89,6 +92,29 @@ def test_sample_priors_bounds_order_and_determinism() -> None:
         assert np.all(first[:, column] <= PRIORS[name]["max"])
     # Canonical order is sigma, epsilon, lambda_social, not mapping order.
     assert np.mean(first[:, 0]) < np.mean(first[:, 1]) < np.mean(first[:, 2])
+
+
+def test_prior_summary_reports_standard_deviation_not_variance() -> None:
+    case_id, values = _training_case()
+    candidate = abc_smc_tier1([(case_id, values)], _config(n_rounds=1), {}, seed=17)
+
+    for name in PARAM_NAMES:
+        spec = PRIORS[name]
+        a = (spec["min"] - spec["mean"]) / spec["std"]
+        b = (spec["max"] - spec["mean"]) / spec["std"]
+        expected_std = float(np.sqrt(truncnorm.stats(a, b, loc=spec["mean"], scale=spec["std"])[1]))
+        assert candidate["prior_summary"][name]["truncated_std"] == pytest.approx(expected_std)
+
+
+def test_calibration_and_forecast_share_initialization_contract() -> None:
+    case_id = "shared_case"
+    observed = np.asarray([0.35, 0.37, 0.40, 0.42], dtype=np.float64)
+    context = _build_case_context(case_id, observed, n_agents=24, eta=0.1, seed=42)
+
+    expected = case_initial_opinions(case_id, float(observed[0]), n_agents=24, seed=42)
+
+    np.testing.assert_array_equal(context.initial_opinions, expected)
+    assert float(np.std(context.initial_opinions)) == pytest.approx(observed[0], abs=1e-12)
 
 
 def test_candidate_role_hash_and_training_only_metrics() -> None:
