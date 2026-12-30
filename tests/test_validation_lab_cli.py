@@ -41,6 +41,27 @@ def test_parser_exposes_all_commands(argv: list[str]) -> None:
     assert args.command == argv[0]
 
 
+def test_training_tuples_are_invariant_to_holdout_values() -> None:
+    case = SimpleNamespace(
+        case_id="case_a",
+        dates=np.asarray([f"2020-{index + 1:02d}-01" for index in range(10)], dtype=str),
+        values=np.asarray([0.20, 0.22, 0.25, 0.28, 0.31, 0.35, 0.38, 0.42, 0.45, 0.47]),
+    )
+    config = {"dataset": {"train_fraction": 0.7, "min_train": 4}}
+    changed_values = case.values.copy()
+    changed_values[7:] = [0.99, 0.01, 0.80]
+
+    original = cli._training_tuples([case], config)
+    changed = cli._training_tuples(
+        [SimpleNamespace(**{**vars(case), "values": changed_values})], config
+    )
+
+    assert original[0][0] == changed[0][0] == "case_a"
+    np.testing.assert_array_equal(original[0][1], changed[0][1])
+    assert len(original[0][1]) == 7
+    assert not np.array_equal(original[0][1], case.values)
+
+
 @pytest.mark.parametrize(
     ("status", "expected"),
     [("PASS", 0), ("FAIL", 1), ("BLOCKED", 2), ("invalid", 2)],

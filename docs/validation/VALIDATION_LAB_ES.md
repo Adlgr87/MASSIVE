@@ -17,6 +17,12 @@ Identidad canónica del proyecto: **Mathematical Architecture for Scalable Socia
 - Los experimentos reales, observaciones distribucionales, mediciones GPU o revisión experta ausentes se reportan `BLOCKED`; nunca se inventan.
 - Cada artefacto registra commit, semillas, versiones de paquetes, hashes de entrada y hashes de salida.
 
+## Contrato de inicialización y mecanismos
+
+Calibración, pronóstico ciego, recuperación sintética y sensibilidad Morris usan el mismo helper observable-a-estado de día 0 y la misma derivación de semillas. Los miembros del ensemble comparten ese estado latente inicial, pero conservan semillas independientes para el ruido de proceso. La configuración de mecanismos se lee del bloque anidado `mechanisms`, y el gate de fidelidad LOD usa los parámetros σ/ε/λ del candidato calibrado en lugar de física por defecto. Los resúmenes de priors publican la desviación estándar truncada, no su varianza.
+
+El FAIL real reproducido y las correcciones de pipeline están documentados en [REAL_VALIDATION_DIAGNOSIS.md](REAL_VALIDATION_DIAGNOSIS.md). No se cambió ningún threshold ni split de datos reales.
+
 ## Inicio rápido
 
 ```bash

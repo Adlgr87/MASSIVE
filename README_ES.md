@@ -224,7 +224,7 @@ el error de dirección en el caso Brexit (54.5 % → 53.2 % Leave; 10/10 semilla
 
 | Señal | Estado |
 |---|---|
-| Suite de tests | **1076 tests recolectados** — `pytest tests/`; checkout limpio: 1061 passed, 13 skipped (pesos CfC ignorados ausentes), 2 xfailed (corrector CfC descalificado) |
+| Suite de tests | **1082 tests recolectados** — `pytest tests/`; checkout limpio: 1067 passed, 13 skipped (pesos CfC ignorados ausentes), 2 xfailed (corrector CfC descalificado) |
 | Cobertura | 68 % branch (alcance: motores + servicios + backend) — `make test-cov` |
 | Calidad estática | ruff + black + mypy (slice gradual) verdes en CI |
 | CI | 12 workflows por PR: lint, tipos, suites core/scientific/api/full, build+lint frontend, salud de Docker compose, sincronía de tipos TS, secret scan, semgrep, benchmark PVU, Validation Lab smoke |
@@ -237,6 +237,8 @@ el error de dirección en el caso Brexit (54.5 % → 53.2 % Leave; 10/10 semilla
 ## 🧪 Validation Lab
 
 La suite de calibración y validación sellada separa `calibrate` de `validate`, usa holdouts temporales desde día 0, ejecuta métricas de proceso e incertidumbre, comparaciones con persistencia, equivalencia LOD, sensibilidad, asimilación opcional, transferencia entre países y revisión experta. Reporta `PASS`, `FAIL` o `BLOCKED` sin inventar evidencia. Los pre-registros y los artefactos científicos candidatos se autentican con HMAC-SHA256 y una clave externa en `~/.config/massive/preregistration.key` (o `MASSIVE_PREREG_KEY_FILE`).
+
+La auditoría de validación real corrigió tres defectos de pipeline sin cambiar thresholds ni splits: los miembros del pronóstico comparten el estado latente de día 0 de la calibración, los mecanismos leen la configuración real anidada y la física del candidato calibrado, y los resúmenes de priors publican desviación estándar en vez de varianza. La línea base reproducida y las limitaciones científicas están en [`docs/validation/REAL_VALIDATION_DIAGNOSIS.md`](docs/validation/REAL_VALIDATION_DIAGNOSIS.md).
 
 ```bash
 python scripts/run_validation_lab.py smoke \
@@ -280,7 +282,7 @@ MASSIVE/
 ├── datasets/pvu_cases/   # Casos de validación offline (pre-registrados)
 ├── benchmarks/           # Runner PVU-BS + benchmarks científicos
 ├── docs/                 # Sitio MkDocs + suite de production-readiness
-└── tests/                # 1076 tests: unit, integración, contrato, seguridad, validación
+└── tests/                # 1082 tests: unit, integración, contrato, seguridad, validación
 ```
 
 ---

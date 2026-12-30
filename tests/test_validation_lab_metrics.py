@@ -12,6 +12,7 @@ from massive.core.validation_lab.data import CaseSeries
 from massive.core.validation_lab.forecasting import (
     _weighted_quantile,
     baseline_predictions,
+    case_initial_opinions,
     evaluate_temporal_holdout,
     initial_opinions_from_p,
     simulate_observable,
@@ -295,6 +296,36 @@ def test_temporal_holdout_standard_shape_and_raw_artifacts() -> None:
     assert aggregate["uncertainty"]["crps"] is not None
 
 
+def test_forecast_ensemble_shares_calibration_day0_initial_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _case()
+    config = _config()
+    candidate = _candidate()
+    original = simulate_observable
+    initial_states: list[np.ndarray] = []
+
+    def recording_simulator(*args, **kwargs):
+        initial_states.append(np.asarray(kwargs["initial_opinions"], dtype=np.float64).copy())
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        "massive.core.validation_lab.forecasting.simulate_observable", recording_simulator
+    )
+    result = evaluate_temporal_holdout(case, candidate, config, seed=13)
+
+    assert result["status"] == "ok"
+    assert len(initial_states) == config["validation"]["ensemble_size"]
+    expected = case_initial_opinions(
+        case.case_id,
+        float(case.values[0]),
+        n_agents=config["calibration"]["n_agents"],
+        seed=13,
+    )
+    for state in initial_states:
+        np.testing.assert_array_equal(state, expected)
+
+
 @pytest.mark.parametrize("horizons", [[1, 3], [2], [3, 1]])
 def test_temporal_holdout_sparse_horizons_are_enumerated(horizons: list[int]) -> None:
     case = _case()
@@ -330,6 +361,7 @@ def test_future_holdout_perturbation_cannot_change_predictions() -> None:
     assert first_row["predictions"] == changed_row["predictions"]
     assert first_row["intervals"] == changed_row["intervals"]
     assert first_row["model_trajectory"] == changed_row["model_trajectory"]
+    assert first_row["ensemble_trajectories"] == changed_row["ensemble_trajectories"]
     assert first_row["baseline_predictions"] == changed_row["baseline_predictions"]
     assert first_row["observed"] != changed_row["observed"]
 
