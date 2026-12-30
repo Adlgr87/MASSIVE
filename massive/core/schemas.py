@@ -121,6 +121,18 @@ class StrategyMatrix(BaseModel):
 CalibratedValue = float | list[float]
 
 
+def scalar_value(value: CalibratedValue) -> float:
+    """Coerce a ``CalibratedValue`` to a scalar point estimate.
+
+    A calibrated value is either a scalar float or a ``[min, max]`` interval.
+    For an interval the midpoint is used. This also removes a latent TypeError:
+    ``float([a, b])`` raises at runtime, which mypy now surfaces.
+    """
+    if isinstance(value, (list, tuple)):
+        return float(sum(value) / len(value)) if value else 0.0
+    return float(value)
+
+
 def _check_opinion_positions(positions: list[float]) -> None:
     """Ensure every reported position lives inside the MASSIVE [-1, 1] spectrum."""
     for pos in positions:

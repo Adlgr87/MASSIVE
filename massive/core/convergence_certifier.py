@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -327,7 +327,7 @@ def _build_proof(
 def certify_strategy(
     strategy: dict[str, Any],
     engine: Any,
-    initial_state: np.ndarray | dict,
+    initial_state: np.ndarray | float | dict,
 ) -> ConvergenceCertificate:
     """Run an intervention strategy through the engine and certify convergence.
 

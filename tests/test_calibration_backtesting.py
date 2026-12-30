@@ -496,13 +496,33 @@ class TestDataProvenance:
             d.mkdir()
             (d / "meta.json").write_text('{"case_id": "test"}')
             (d / "timeseries.csv").write_text("date,P\n2020-W01,0.5\n")
+            # Isolated registry: a synthetic "test_case" must never leak into
+            # the versioned provenance registry.
+            registry = Path(tmpdir) / "registry.json"
 
-            register_dataset("test_case", str(d))
-            assert verify_integrity("test_case")
+            register_dataset("test_case", str(d), registry_path=registry)
+            assert verify_integrity("test_case", registry_path=registry)
 
             # Corrupt the file
             (d / "meta.json").write_text('{"case_id": "corrupted"}')
-            assert not verify_integrity("test_case")
+            assert not verify_integrity("test_case", registry_path=registry)
+
+    def test_registration_timestamp_is_immutable(self):
+        """Re-registering an unchanged dataset must keep the original timestamp."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            d = Path(tmpdir) / "case_a"
+            d.mkdir()
+            (d / "meta.json").write_text('{"case_id": "case_a"}')
+            registry = Path(tmpdir) / "registry.json"
+
+            first = register_dataset("case_a", str(d), registry_path=registry)
+            second = register_dataset("case_a", str(d), registry_path=registry)
+            assert first["registered_at"] == second["registered_at"]
+
+            # Changing the data *is* a new registration, so the timestamp moves.
+            (d / "meta.json").write_text('{"case_id": "case_a", "v": 2}')
+            third = register_dataset("case_a", str(d), registry_path=registry)
+            assert third["sha256"] != first["sha256"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

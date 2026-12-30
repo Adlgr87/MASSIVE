@@ -434,6 +434,8 @@ class Backtester:
         n_agents: int = 100,
         ensemble_size: int = 30,
         seed: int = 42,
+        prereg_dir: str | Path | None = None,
+        registry_path: str | Path | None = None,
         preregistration_dir: str | Path | None = None,
         strict_day0: bool = True,
         posterior_samples: np.ndarray | None = None,
@@ -451,13 +453,20 @@ class Backtester:
         self.ground_truth_dir = Path(ground_truth_dir or _GROUND_TRUTH_DIR)
         self.threshold_path = Path(threshold_path or _THRESHOLD_PATH)
         self.param_path = Path(param_path or _PARAM_PATH)
+        # Pre-registration artefacts are *evidence*: they must not be rewritten
+        # as a side effect of running a test or a throw-away backtest. Callers
+        # that do not intend to seal the canonical record pass a temp dir here.
+        if prereg_dir is not None and preregistration_dir is not None:
+            if Path(prereg_dir) != Path(preregistration_dir):
+                raise ValueError("prereg_dir and preregistration_dir must refer to the same path")
+        selected_prereg_dir = preregistration_dir if preregistration_dir is not None else prereg_dir
+        self.prereg_dir = Path(selected_prereg_dir or _PREREG_DIR)
+        self.registry_path = registry_path
         self._calibrated_params = calibrated_params
         self.n_agents = n_agents
         self.ensemble_size = ensemble_size
         self.seed = seed
-        self.preregistration_dir = (
-            Path(preregistration_dir) if preregistration_dir is not None else Path(_PREREG_DIR)
-        )
+        self.preregistration_dir = self.prereg_dir
         self.strict_day0 = strict_day0
         self.ensemble_parameter_spread = float(ensemble_parameter_spread)
         self.initial_shape_noise = float(initial_shape_noise)
@@ -818,6 +827,37 @@ class Backtester:
         record["content_sha256"] = _prereg_content_hash(record)
         record["seal"]["content_sha256"] = record["content_sha256"]
         return sign_artifact(record, key_file=self.key_file)
+
+    @staticmethod
+    def _preserve_registration_time(prereg_path: Path, record: dict[str, Any]) -> str:
+        """Return the original ``registered_at`` when the registration is unchanged.
+
+        The timestamp only advances when the registered *content* changes, which
+        is the only case where a new pre-registration genuinely exists.
+
+        Args:
+            prereg_path: Path of the existing pre-registration file.
+            record: The record about to be written (``registered_at`` ignored).
+
+        Returns:
+            The timestamp to persist.
+        """
+        new_ts = str(record.get("registered_at", ""))
+        if not prereg_path.exists():
+            return new_ts
+        try:
+            with open(prereg_path, encoding="utf-8") as fh:
+                existing = yaml.safe_load(fh) or {}
+        except (OSError, yaml.YAMLError):
+            return new_ts
+        if not isinstance(existing, dict):
+            return new_ts
+
+        existing_ts = existing.pop("registered_at", None)
+        candidate = {k: v for k, v in record.items() if k != "registered_at"}
+        if existing_ts and existing == candidate:
+            return str(existing_ts)
+        return new_ts
 
     # ── Backtest execution ─────────────────────────────────────────────────
 
