@@ -96,7 +96,7 @@ El gate de revisión experta ahora:
 5. Cambiar `status` a `final` y `adjudication_complete` a `true` solo cuando el expediente humano esté completo.
 6. Ejecutar la validación completa: T7 también requiere que el componente de transferencia pase; la firma experta por sí sola no convierte T7 en `PASS`.
 
-Mientras estos pasos no ocurran, el resultado correcto es **T7 `BLOCKED` por revisión experta humana pendiente**, no `PASS` y no “revisión humana completada”.
+Mientras estos pasos no ocurran, la revisión experta permanece bloqueada y T7 no puede pasar; el estado global puede ser `BLOCKED` o `FAIL` según la evidencia de transferencia.
 
 ## Sources
 
